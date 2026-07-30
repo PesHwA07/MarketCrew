@@ -73,7 +73,7 @@
         <span class="step-indicator" id="stepIndicator">Step 1 of 7</span>
     </div>
 
-    <form id="wizardForm" action="/submit" method="POST">
+    <form id="wizardForm" action="/submit" method="POST" novalidate>
         <div class="card">
             
             <div class="step active" id="step1">
@@ -517,6 +517,22 @@
 
     document.getElementById('wizardForm').onsubmit = async function(e) {
         e.preventDefault();
+        
+        // Validate final step before submitting
+        const activeStep = document.getElementById(`step${totalSteps}`);
+        const inputs = activeStep.querySelectorAll('input[required], select[required], textarea[required]');
+        let valid = true;
+        inputs.forEach(input => {
+            if (input.offsetParent !== null) {
+                if (!input.value) {
+                    input.style.borderColor = '#ef4444';
+                    valid = false;
+                } else {
+                    input.style.borderColor = '';
+                }
+            }
+        });
+        if (!valid) return;
         
         const overlay = document.getElementById('loadingOverlay');
         const loadingTitle = document.getElementById('loadingTitle');
