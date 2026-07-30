@@ -38,29 +38,36 @@ def get_job_status(job_id: str) -> dict:
 def _run_job_async(job_id: str, data: dict):
     """
     The background task that runs the crew.
-    For Day 1, we will just mock the steps. 
-    This will be replaced by actual crew_runner logic in Day 2 & 3.
     """
     try:
-        jobs[job_id]["current_step"] = "Gathering Market Intel..."
-        time.sleep(2) # Mock delay
+        from crew.crew_runner import run_marketing_crew
+        from utils.pdf_generator import create_pdf
         
-        jobs[job_id]["current_step"] = "Analyzing Financials..."
-        time.sleep(2) # Mock delay
+        def step_updater(step_name: str):
+            jobs[job_id]["current_step"] = step_name
+            logger.info(f"Job {job_id} step: {step_name}")
+            
+        analysis_html, strategy_html = run_marketing_crew(job_id, data, step_callback=step_updater)
         
-        jobs[job_id]["current_step"] = "Writing Analysis Report..."
-        time.sleep(2) # Mock delay
+        step_updater("Generating PDFs...")
         
-        jobs[job_id]["current_step"] = "Building Strategy Playbook..."
-        time.sleep(2) # Mock delay
+        brand = data.get('brand_name', 'Brand').replace(" ", "_")
+        pdf_1_name = f"{brand}_Analysis.pdf"
+        pdf_2_name = f"{brand}_Strategy.pdf"
         
-        # Mock pdf creation output for Day 1
-        jobs[job_id]["current_step"] = "Generating PDFs..."
-        time.sleep(1)
+        # Strip simple HTML from raw markdown output to feed into reportlab (Reportlab needs plain text or specific XML)
+        # Note: Reportlab SimpleDocTemplate can handle some basic HTML if passed to Paragraph, 
+        # but our output contains <b> and <br/> which Paragraph handles natively!
+        # We will pass it exactly as is, just substituting <br/> with \n if create_pdf splits by \n.
+        # Looking at create_pdf, it splits by '\n'. Let's ensure <br/> becomes \n so it formats properly.
+        analysis_clean = analysis_html.replace("<br/>", "\n").replace("<br>", "\n")
+        strategy_clean = strategy_html.replace("<br/>", "\n").replace("<br>", "\n")
         
-        # Simulate finished state
-        jobs[job_id]["pdf_file_1"] = f"{data.get('brand_name', 'Brand')}_Analysis.pdf".replace(" ", "_")
-        jobs[job_id]["pdf_file_2"] = f"{data.get('brand_name', 'Brand')}_Strategy.pdf".replace(" ", "_")
+        create_pdf(pdf_1_name, analysis_clean, f"{data.get('brand_name', 'Brand')} - Market Analysis")
+        create_pdf(pdf_2_name, strategy_clean, f"{data.get('brand_name', 'Brand')} - Strategy Playbook")
+        
+        jobs[job_id]["pdf_file_1"] = pdf_1_name
+        jobs[job_id]["pdf_file_2"] = pdf_2_name
         
         jobs[job_id]["status"] = "done"
         jobs[job_id]["current_step"] = "Complete"
