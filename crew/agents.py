@@ -1,10 +1,5 @@
 from crewai import Agent
-from langchain_groq import ChatGroq
 from .tools import fetch_targeted_intel
-
-def get_llm():
-    # Relies on GROQ_API_KEY being set in the environment
-    return ChatGroq(model_name="llama-3.3-70b-versatile", temperature=0.4, max_tokens=6500)
 
 def create_market_intel_agent():
     return Agent(
@@ -16,7 +11,7 @@ def create_market_intel_agent():
             "by using targeted web searches. You leave no stone unturned."
         ),
         tools=[fetch_targeted_intel],
-        llm=get_llm(),
+        llm="groq/llama-3.3-70b-versatile",
         verbose=True
     )
 
@@ -29,7 +24,7 @@ def create_financial_analyst_agent():
             "business is a SERVICE_BIZ, SAAS_TECH, D2C_CONSUMABLE, FASHION_RETAIL, or GENERAL_RETAIL, "
             "and outlining the exact financial guardrails (Gross Margin, Net Margin, CAC, Churn) they should follow."
         ),
-        llm=get_llm(),
+        llm="groq/llama-3.3-70b-versatile",
         verbose=True
     )
 
@@ -42,7 +37,7 @@ def create_market_analyst_agent():
             "and financial benchmarks to diagnose a brand's health. You focus on deep insights "
             "rather than repeating basic client data."
         ),
-        llm=get_llm(),
+        llm="groq/llama-3.3-70b-versatile",
         verbose=True
     )
 
@@ -55,6 +50,6 @@ def create_strategy_agent():
             "actionable brand, marketing, and channel strategies. You design precise multi-phase "
             "execution plans to help brands dominate their market."
         ),
-        llm=get_llm(),
+        llm="groq/llama-3.3-70b-versatile",
         verbose=True
     )
