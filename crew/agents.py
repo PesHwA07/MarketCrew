@@ -32,3 +32,29 @@ def create_financial_analyst_agent():
         llm=get_llm(),
         verbose=True
     )
+
+def create_market_analyst_agent():
+    return Agent(
+        role='Market Research Analyst',
+        goal="Produce a detailed Analysis report (market scope, brand status, competitive analysis, SWOT).",
+        backstory=(
+            "You are an elite Market Research Analyst. You synthesize raw market intelligence "
+            "and financial benchmarks to diagnose a brand's health. You focus on deep insights "
+            "rather than repeating basic client data."
+        ),
+        llm=get_llm(),
+        verbose=True
+    )
+
+def create_strategy_agent():
+    return Agent(
+        role='Chief Strategy Officer',
+        goal="Produce a Strategic Execution Playbook based on market analysis (opportunities, strategy, execution plan).",
+        backstory=(
+            "You are a visionary Chief Strategy Officer (CSO). Using market analysis, you formulate "
+            "actionable brand, marketing, and channel strategies. You design precise multi-phase "
+            "execution plans to help brands dominate their market."
+        ),
+        llm=get_llm(),
+        verbose=True
+    )
