@@ -395,8 +395,9 @@
 
 <div id="loadingOverlay">
     <div class="spinner"></div>
-    <h2 class="loading-text">Processing Market Data...</h2>
-    <p class="loading-sub">This usually takes 30-60 seconds</p>
+    <h2 class="loading-text" id="loadingTitle">Processing Market Data...</h2>
+    <p class="loading-sub" id="loadingSub">This usually takes 30-60 seconds</p>
+    <div id="downloadLinks" class="hidden" style="margin-top: 20px; text-align: center;"></div>
 </div>
 
 <script>
@@ -514,9 +515,89 @@
         else input.removeAttribute('required');
     }
 
-    document.getElementById('wizardForm').onsubmit = function() {
-        document.getElementById('loadingOverlay').style.display = 'flex';
+    document.getElementById('wizardForm').onsubmit = async function(e) {
+        e.preventDefault();
+        
+        const overlay = document.getElementById('loadingOverlay');
+        const loadingTitle = document.getElementById('loadingTitle');
+        const loadingSub = document.getElementById('loadingSub');
+        const spinner = document.querySelector('.spinner');
+        const downloadLinks = document.getElementById('downloadLinks');
+        
+        overlay.style.display = 'flex';
+        loadingTitle.innerText = 'Initializing CrewAI...';
+        loadingSub.innerText = 'Submitting your parameters to the agents.';
+        spinner.style.display = 'block';
+        downloadLinks.classList.add('hidden');
+        downloadLinks.innerHTML = '';
+        
+        const formData = new FormData(this);
+        
+        try {
+            const response = await fetch('/submit', {
+                method: 'POST',
+                body: formData
+            });
+            const data = await response.json();
+            
+            if (!data.job_id) throw new Error("No job ID returned");
+            
+            pollStatus(data.job_id);
+            
+        } catch (error) {
+            loadingTitle.innerText = 'Error Submitting Job';
+            loadingSub.innerText = error.message;
+            spinner.style.display = 'none';
+        }
     };
+
+    async function pollStatus(jobId) {
+        const loadingTitle = document.getElementById('loadingTitle');
+        const loadingSub = document.getElementById('loadingSub');
+        const spinner = document.querySelector('.spinner');
+        const downloadLinks = document.getElementById('downloadLinks');
+        
+        const interval = setInterval(async () => {
+            try {
+                const res = await fetch(`/status/${jobId}`);
+                const data = await res.json();
+                
+                if (data.status === 'error') {
+                    clearInterval(interval);
+                    loadingTitle.innerText = 'Error Executing Job';
+                    loadingSub.innerText = data.error || "Unknown error occurred.";
+                    spinner.style.display = 'none';
+                    return;
+                }
+                
+                loadingSub.innerText = `Agent Status: ${data.current_step}`;
+                
+                if (data.status === 'done') {
+                    clearInterval(interval);
+                    loadingTitle.innerText = 'Reports Ready!';
+                    loadingSub.innerText = 'Your analysis and strategy playbooks have been generated.';
+                    spinner.style.display = 'none';
+                    
+                    let linksHtml = '';
+                    if (data.pdf_file_1) {
+                        linksHtml += `<a href="/download/${data.pdf_file_1}" target="_blank" style="display:inline-block; margin: 10px; padding: 12px 24px; background: var(--accent); color: white; text-decoration: none; border-radius: 8px; font-weight: bold;">Download Market Analysis</a>`;
+                    }
+                    if (data.pdf_file_2) {
+                        linksHtml += `<a href="/download/${data.pdf_file_2}" target="_blank" style="display:inline-block; margin: 10px; padding: 12px 24px; background: #10b981; color: white; text-decoration: none; border-radius: 8px; font-weight: bold;">Download Strategy Playbook</a>`;
+                    }
+                    
+                    // Add a close button
+                    linksHtml += `<br><button onclick="document.getElementById('loadingOverlay').style.display='none'" style="margin-top: 15px; background: transparent; border: 1px solid var(--text-muted); color: var(--text-main);">Close & Start New</button>`;
+                    
+                    downloadLinks.innerHTML = linksHtml;
+                    downloadLinks.classList.remove('hidden');
+                }
+                
+            } catch (e) {
+                console.error("Polling error:", e);
+            }
+        }, 2000); // Poll every 2 seconds
+    }
 
     updateUI();
     checkOtherCategory();
