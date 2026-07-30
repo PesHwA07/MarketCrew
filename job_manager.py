@@ -60,8 +60,8 @@ def _run_job_async(job_id: str, data: dict):
         # but our output contains <b> and <br/> which Paragraph handles natively!
         # We will pass it exactly as is, just substituting <br/> with \n if create_pdf splits by \n.
         # Looking at create_pdf, it splits by '\n'. Let's ensure <br/> becomes \n so it formats properly.
-        analysis_clean = analysis_html.replace("<br/>", "\n").replace("<br>", "\n")
-        strategy_clean = strategy_html.replace("<br/>", "\n").replace("<br>", "\n")
+        analysis_clean = analysis_html.replace("<br/>", "\n").replace("<br>", "\n").replace("<br />", "\n")
+        strategy_clean = strategy_html.replace("<br/>", "\n").replace("<br>", "\n").replace("<br />", "\n")
         
         create_pdf(pdf_1_name, analysis_clean, f"{data.get('brand_name', 'Brand')} - Market Analysis")
         create_pdf(pdf_2_name, strategy_clean, f"{data.get('brand_name', 'Brand')} - Strategy Playbook")
