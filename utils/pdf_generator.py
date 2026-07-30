@@ -1,4 +1,5 @@
 import os
+import re
 from reportlab.lib.pagesizes import A4
 from reportlab.lib.styles import getSampleStyleSheet
 from reportlab.platypus import SimpleDocTemplate, Paragraph, Spacer
@@ -15,7 +16,12 @@ def create_pdf(filename, content, title):
     
     for line in content.split('\n'):
         if not line.strip(): continue
-        clean_line = line.replace('**', '').replace('##', '')
+        
+        # Strip HTML tags to prevent ReportLab XML parse errors
+        clean_line = re.sub(r'<[^>]+>', '', line)
+        clean_line = clean_line.replace('**', '').replace('##', '').strip()
+        
+        if not clean_line: continue
         
         if clean_line[0].isdigit() and "." in clean_line[:3]:
              story.append(Spacer(1, 12))
