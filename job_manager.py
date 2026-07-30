@@ -2,6 +2,7 @@ import uuid
 import threading
 import time
 import logging
+import re
 from typing import Dict, Any
 
 logger = logging.getLogger(__name__)
@@ -51,7 +52,9 @@ def _run_job_async(job_id: str, data: dict):
         
         step_updater("Generating PDFs...")
         
-        brand = data.get('brand_name', 'Brand').replace(" ", "_")
+        brand = data.get('brand_name', 'Brand')
+        # Sanitize brand name for safe file paths
+        brand = re.sub(r'[^a-zA-Z0-9_\-]', '_', brand)
         pdf_1_name = f"{brand}_Analysis.pdf"
         pdf_2_name = f"{brand}_Strategy.pdf"
         
