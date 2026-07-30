@@ -12,7 +12,7 @@ def safe_search(query, max_retries=3):
         try:
             time.sleep(random.uniform(1.0, 3.0))
             with DDGS() as ddgs:
-                results = list(ddgs.text(query, max_results=6, backend="html"))
+                results = list(ddgs.text(query, max_results=6))
                 if results: return results
         except Exception as e:
             logger.warning(f"⚠️ Search Hiccup: {e}")
@@ -21,7 +21,7 @@ def safe_search(query, max_retries=3):
     return []
 
 @tool("Targeted Market Search")
-def fetch_targeted_intel(industry: str, location: str, competitors: str) -> str:
+def fetch_targeted_intel(industry: str, location: str = "", competitors: str = "") -> str:
     """
     Fetches targeted market intelligence from the web.
     Args:
