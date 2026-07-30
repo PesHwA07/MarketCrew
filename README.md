@@ -24,8 +24,8 @@ Instead of a single massive LLM prompt, the reasoning is split into a **sequenti
 |---|---|---|
 | **Market Intel Agent** | Web Researcher | Uses the DuckDuckGo search tool to pull live market trends, competitor complaints (Reddit/Trustpilot), and winning industry tactics. |
 | **Financial Analyst** | Financial Expert | Classifies the business archetype (e.g., SAAS_TECH, D2C_CONSUMABLE) and attaches realistic margin, CAC, and churn benchmarks. |
-| **Market Analyst** | Market Researcher | Consumes the intel and financial benchmarks to write a deep SWOT analysis and brand health diagnostic. *(WIP Phase 3)* |
-| **Strategy Agent** | Chief Strategy Officer | Reads the market analysis and formulates a 3-phase strategic execution playbook to exploit competitor gaps. *(WIP Phase 3)* |
+| **Market Analyst** | Market Researcher | Consumes the intel and financial benchmarks to write a deep SWOT analysis and brand health diagnostic. |
+| **Strategy Agent** | Chief Strategy Officer | Reads the market analysis and formulates a 3-phase strategic execution playbook to exploit competitor gaps. |
 
 ---
 
@@ -33,7 +33,7 @@ Instead of a single massive LLM prompt, the reasoning is split into a **sequenti
 
 - **Backend / API:** [Flask](https://flask.palletsprojects.com/)
 - **Multi-Agent Framework:** [CrewAI](https://crewai.com/)
-- **LLM Inference Engine:** [Groq](https://groq.com/) (using `llama-3.3-70b-versatile` via LangChain)
+- **LLM Inference Engine:** [Groq](https://groq.com/) (using `llama-3.3-70b-versatile` natively via CrewAI's LiteLLM integration)
 - **Live Web Intel:** [DuckDuckGo Search](https://pypi.org/project/duckduckgo-search/) (`duckduckgo-search` library)
 - **PDF Generation:** [ReportLab](https://pypi.org/project/reportlab/)
 - **Async Handling:** Standard Python `threading` (In-memory job store)
@@ -69,8 +69,16 @@ cd MarketCrew
 ```
 
 ### 2. Install dependencies
-Ensure you are using Python 3.10+.
+Ensure you are using Python 3.10+. It is highly recommended to use a virtual environment:
 ```bash
+python -m venv venv
+
+# On Windows:
+.\venv\Scripts\activate
+
+# On Mac/Linux:
+source venv/bin/activate
+
 pip install -r requirements.txt
 ```
 
