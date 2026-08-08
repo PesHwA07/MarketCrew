@@ -95,3 +95,6 @@ cp .env.example .env
 python app.py
 ```
 Visit `http://127.0.0.1:5000` in your browser to generate a report!
+
+## Frontend Design
+This project uses Tailwind CSS via CDN for styling and TomSelect for custom dropdowns.
