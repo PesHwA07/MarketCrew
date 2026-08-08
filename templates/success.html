@@ -1,84 +1,180 @@
 <!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Reports Generated | {{ brand_name }}</title>
-    <style>
-        :root { --primary: #2563eb; --secondary: #1e40af; --bg: #0f172a; --card-bg: #1e293b; --text: #f8fafc; --text-muted: #94a3b8; }
-        body { font-family: 'Segoe UI', system-ui, sans-serif; background-color: var(--bg); color: var(--text); display: flex; justify-content: center; align-items: center; min-height: 100vh; margin: 0; padding: 20px; }
-        .container { background: var(--card-bg); padding: 3rem; border-radius: 16px; border: 1px solid #334155; box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.5); max-width: 650px; width: 100%; text-align: center; }
-        .success-icon { font-size: 4rem; margin-bottom: 1rem; animation: popIn 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275); }
-        h1 { color: var(--primary); margin-bottom: 0.5rem; font-size: 2rem; }
-        p { color: var(--text-muted); margin-bottom: 2rem; line-height: 1.6; }
-        
-        .download-grid { display: grid; gap: 1.5rem; margin-bottom: 2.5rem; }
-        
-        .single-mode { grid-template-columns: 1fr; max-width: 400px; margin-left: auto; margin-right: auto; }
-        
-        .download-card { border: 2px solid #334155; border-radius: 12px; padding: 1.5rem; transition: all 0.3s ease; text-decoration: none; display: flex; align-items: center; justify-content: space-between; background: #0f172a; }
-        .download-card:hover { border-color: var(--primary); transform: translateY(-2px); box-shadow: 0 4px 12px rgba(37, 99, 235, 0.2); }
-        .card-content { text-align: left; }
-        .card-title { display: block; font-weight: 700; color: var(--text); font-size: 1.1rem; }
-        .card-desc { display: block; font-size: 0.9rem; color: var(--text-muted); margin-top: 0.25rem; }
-        .card-icon { font-size: 1.5rem; background: rgba(37, 99, 235, 0.1); padding: 12px; border-radius: 50%; color: var(--primary); }
-        
-        .restart-btn { color: var(--text-muted); text-decoration: none; font-weight: 500; display: inline-flex; align-items: center; gap: 0.5rem; transition: color 0.2s; }
-        .restart-btn:hover { color: var(--text); }
-        @keyframes popIn { 0% { transform: scale(0); opacity: 0; } 100% { transform: scale(1); opacity: 1; } }
+<html lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Reports Generated | {{ brand_name }}</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500;600;700&amp;family=Manrope:wght@400;500;600&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+          theme: {
+            extend: {
+              "colors": {
+                      "background": "#FDFBF7",
+                      "surface": "#FFFFFF",
+                      "surface-variant": "#F9F6F0",
+                      "primary": "#c2652a",
+                      "on-primary": "#ffffff",
+                      "primary-container": "#fcd3a8",
+                      "on-primary-container": "#3d1900",
+                      "secondary": "#a27a5e",
+                      "on-secondary": "#ffffff",
+                      "secondary-container": "#ffdcc5",
+                      "on-secondary-container": "#2c1503",
+                      "text-primary": "#2D2622",
+                      "on-surface-variant": "#736A64",
+                      "outline": "#D1C9C4",
+                      "outline-variant": "#EFEBE7",
+                      "success": "#10b981",
+              },
+              "borderRadius": {
+                      "DEFAULT": "8px",
+                      "lg": "12px",
+                      "xl": "16px",
+                      "full": "9999px"
+              },
+              "spacing": {
+                      "max-width-container": "800px",
+                      "xl": "40px",
+                      "md": "16px",
+                      "unit": "4px",
+                      "gutter": "20px",
+                      "max-width-content": "650px",
+                      "sm": "8px",
+                      "xs": "4px",
+                      "lg": "24px",
+                      "2xl": "64px"
+              },
+              "fontFamily": {
+                      "headline-lg": [
+                              "Playfair Display", "serif"
+                      ],
+                      "headline-md": [
+                              "Playfair Display", "serif"
+                      ],
+                      "headline-xl": [
+                              "Playfair Display", "serif"
+                      ],
+                      "headline-sm": [
+                              "Playfair Display", "serif"
+                      ],
+                      "caption": [
+                              "Manrope", "sans-serif"
+                      ],
+                      "label-md": [
+                              "Manrope", "sans-serif"
+                      ],
+                      "body-lg": [
+                              "Manrope", "sans-serif"
+                      ],
+                      "body-sm": [
+                              "Manrope", "sans-serif"
+                      ],
+                      "body-md": [
+                              "Manrope", "sans-serif"
+                      ],
+                      "label-sm": [
+                              "Manrope", "sans-serif"
+                      ]
+              },
+              "fontSize": {
+                      "headline-lg": ["32px", {"lineHeight": "1.3", "fontWeight": "600"}],
+                      "headline-md": ["24px", {"lineHeight": "1.4", "fontWeight": "600"}],
+                      "headline-xl": ["48px", {"lineHeight": "1.2", "letterSpacing": "-0.02em", "fontWeight": "700"}],
+                      "headline-sm": ["20px", {"lineHeight": "1.4", "fontWeight": "600"}],
+                      "caption": ["11px", {"lineHeight": "1.4", "fontWeight": "400"}],
+                      "label-md": ["14px", {"lineHeight": "1", "letterSpacing": "0.01em", "fontWeight": "600"}],
+                      "body-lg": ["18px", {"lineHeight": "1.6", "fontWeight": "400"}],
+                      "body-sm": ["14px", {"lineHeight": "1.5", "fontWeight": "400"}],
+                      "body-md": ["16px", {"lineHeight": "1.5", "fontWeight": "400"}],
+                      "label-sm": ["12px", {"lineHeight": "1", "fontWeight": "500"}]
+              }
+      },
+          },
+        }
+    </script>
+<style>
+        body {
+            background-color: #FDFBF7;
+            min-height: 100vh;
+        }
+        .sahara-card {
+            background-color: #FFFFFF;
+            border: 1px solid #EFEBE7;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.03);
+        }
+        .hover-lift {
+            transition: all 0.3s ease;
+        }
+        .hover-lift:hover {
+            transform: translateY(-4px);
+            border-color: #c2652a;
+            box-shadow: 0 10px 30px -10px rgba(194, 101, 42, 0.15);
+        }
     </style>
 </head>
-<body>
+<body class="text-text-primary antialiased flex flex-col min-h-screen">
+<!-- Top Navigation for transactional/success screen context - Minimal -->
+<nav class="fixed top-0 w-full z-50 bg-background/80 backdrop-blur-md border-b border-outline-variant flex justify-between items-center px-lg py-md w-full left-0 right-0">
+<div class="font-headline-md text-headline-md font-bold text-text-primary pl-4 md:pl-8">MarketCrew</div>
+<!-- Simplified trailing actions for success screen -->
+<div class="flex items-center gap-md pr-4 md:pr-8">
+<button class="text-on-surface-variant hover:text-primary transition-colors duration-200">
+<span class="material-symbols-outlined">account_circle</span>
+</button>
+</div>
+</nav>
+<!-- Main Content Canvas -->
+<main class="flex-grow flex items-center justify-center pt-24 pb-12 px-md md:px-lg w-full max-w-max-width-container mx-auto">
+<div class="sahara-card w-full max-w-max-width-content rounded-[16px] p-2xl flex flex-col items-center text-center">
+<!-- Success Indicator -->
+<div class="relative w-24 h-24 mb-lg flex items-center justify-center">
+<div class="absolute inset-0 rounded-full bg-success/10 animate-pulse"></div>
+<div class="absolute inset-2 rounded-full bg-success/20"></div>
+<span class="material-symbols-outlined text-success text-5xl relative z-10" style="font-variation-settings: 'FILL' 1;">check_circle</span>
+</div>
+<!-- Header -->
+<h1 class="font-headline-xl text-headline-xl text-text-primary mb-sm">Analysis Complete</h1>
+<p class="font-body-lg text-body-lg text-on-surface-variant mb-xl max-w-lg">
+                Your market intelligence data for <strong>{{ brand_name }}</strong> has been successfully processed. Download your comprehensive <strong>{{ report_type }}</strong> reports below.
+            </p>
+<!-- Download Cards Grid -->
+<div class="grid grid-cols-1 {% if report_mode != 'both' %}max-w-sm mx-auto{% else %}md:grid-cols-2{% endif %} gap-lg w-full mb-xl text-left">
+{% if pdf_file_1 %}
+<!-- Card 1 -->
+<a href="{{ url_for('download_file', filename=pdf_file_1) }}" class="sahara-card rounded-[12px] p-lg hover-lift flex flex-col h-full group text-left relative overflow-hidden bg-surface-variant block">
+<div class="flex items-start justify-between mb-xl w-full">
+<div class="text-primary transition-colors">
+<span class="material-symbols-outlined text-3xl">pie_chart</span>
+</div>
+<span class="material-symbols-outlined text-on-surface-variant group-hover:text-primary transition-colors">download</span>
+</div>
+<h3 class="font-headline-sm text-headline-sm text-text-primary mb-xs">Phase 1: Research &amp; Analysis</h3>
+<p class="font-body-sm text-body-sm text-on-surface-variant mt-auto">PDF Document</p>
+</a>
+{% endif %}
 
-    <div class="container">
-        <div class="success-icon" id="statusIcon">✅</div>
-        <h1>Analysis Complete</h1>
-        <p>
-            We have successfully generated the <strong>{{ report_type }}</strong> dossier for <strong>{{ brand_name }}</strong>. 
-            Download your files below.
-        </p>
-
-        <div class="download-grid {% if report_mode != 'both' %}single-mode{% endif %}">
-            
-            {% if pdf_file_1 %}
-            <a href="{{ url_for('download_file', filename=pdf_file_1) }}" class="download-card">
-                <div class="card-content">
-                    <span class="card-title">Phase 1: Research & Analysis</span>
-                    <span class="card-desc">Market Scope, Competitors & SWOT</span>
-                </div>
-                <div class="card-icon">📊</div>
-            </a>
-            {% endif %}
-
-            {% if pdf_file_2 %}
-            <a href="{{ url_for('download_file', filename=pdf_file_2) }}" class="download-card">
-                <div class="card-content">
-                    <span class="card-title">Phase 2: Strategy & Execution</span>
-                    <span class="card-desc">Marketing Plan, Channels & 90-Day Roadmap</span>
-                </div>
-                <div class="card-icon">🚀</div>
-            </a>
-            {% endif %}
-
-        </div>
-
-        <a href="/" class="restart-btn">
-            <span>←</span> Start New Analysis
-        </a>
-    </div>
-
-<script>
-    const type = "{{ report_type }}".toLowerCase();
-    const statusIcon = document.getElementById('statusIcon');
-
-    if (type.includes('strategy') && !type.includes('full')) {
-        statusIcon.innerText = '🚀';
-    } else if (type.includes('analysis')) {
-        statusIcon.innerText = '📊';
-    } else {
-        statusIcon.innerText = '💎';
-    }
-</script>
-
-</body>
-</html>
+{% if pdf_file_2 %}
+<!-- Card 2 -->
+<a href="{{ url_for('download_file', filename=pdf_file_2) }}" class="sahara-card rounded-[12px] p-lg hover-lift flex flex-col h-full group text-left relative overflow-hidden bg-surface-variant block">
+<div class="flex items-start justify-between mb-xl w-full">
+<div class="text-primary transition-colors">
+<span class="material-symbols-outlined text-3xl">lightbulb</span>
+</div>
+<span class="material-symbols-outlined text-on-surface-variant group-hover:text-primary transition-colors">download</span>
+</div>
+<h3 class="font-headline-sm text-headline-sm text-text-primary mb-xs">Phase 2: Strategy &amp; Execution</h3>
+<p class="font-body-sm text-body-sm text-on-surface-variant mt-auto">PDF Document</p>
+</a>
+{% endif %}
+</div>
+<!-- Actions -->
+<div class="w-full flex flex-col sm:flex-row items-center justify-center gap-md mt-md">
+<a href="/" class="bg-primary hover:bg-[#a65624] font-label-md text-label-md text-on-primary py-4 px-10 rounded-full shadow-sm transition-all duration-300 w-full sm:w-auto inline-block text-center cursor-pointer">
+                    Start New Analysis
+                </a>
+</div>
+</div>
+</main>
+</body></html>
