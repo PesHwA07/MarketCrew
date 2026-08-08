@@ -1,625 +1,920 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Marketing Intelligence System | Intake Wizard</title>
-    <style>
-        :root { --bg-main: #0f172a; --card-bg: #1e293b; --text-main: #f8fafc; --text-muted: #94a3b8; --accent: #3b82f6; --accent-hover: #2563eb; --border: #334155; --input-bg: #020617; --chip-hover: #334155; --input-border: #334155; }
-        [data-theme="light"] { --bg-main: #f1f5f9; --card-bg: #ffffff; --text-main: #0f172a; --text-muted: #64748b; --accent: #2563eb; --accent-hover: #1d4ed8; --border: #e2e8f0; --input-bg: #f8fafc; --chip-hover: #e2e8f0; --input-border: #cbd5e1; }
-        * { box-sizing: border-box; }
-        body { margin: 0; font-family: 'Segoe UI', system-ui, sans-serif; background: var(--bg-main); color: var(--text-main); display: flex; justify-content: center; min-height: 100vh; padding: 20px; transition: background 0.3s, color 0.3s; }
-        .container { width: 100%; max-width: 800px; margin-top: 20px; position: relative; }
-        .theme-toggle { position: absolute; top: 0; right: 0; background: var(--card-bg); border: 1px solid var(--border); color: var(--text-main); padding: 8px 12px; border-radius: 20px; cursor: pointer; display: flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 600; transition: 0.2s; }
-        .theme-toggle:hover { border-color: var(--accent); }
-        .wizard-header { margin-bottom: 20px; text-align: center; margin-top: 40px; }
-        .progress-bar-container { background: var(--border); height: 6px; border-radius: 10px; overflow: hidden; margin-top: 15px; }
-        .progress-bar { height: 100%; background: var(--accent); width: 14%; transition: width 0.3s ease; }
-        .step-indicator { font-size: 14px; color: var(--accent); font-weight: 600; margin-top: 8px; display: block; }
-        .card { background: var(--card-bg); padding: 40px; border-radius: 16px; border: 1px solid var(--border); box-shadow: 0 10px 40px rgba(0,0,0,0.1); transition: background 0.3s, border-color 0.3s; }
-        h1 { margin: 0; font-size: 24px; color: var(--text-main); }
-        h2 { margin: 0 0 10px 0; font-size: 22px; color: var(--text-main); }
-        p.desc { color: var(--text-muted); font-size: 14px; margin-bottom: 30px; }
-        label { display: block; margin-bottom: 8px; font-weight: 600; font-size: 14px; color: var(--text-main); opacity: 0.9; }
-        .sub-label { font-size: 12px; color: var(--text-muted); margin-top: -4px; margin-bottom: 8px; font-style: italic; }
-        input, select, textarea { width: 100%; padding: 12px; border-radius: 8px; border: 1px solid var(--input-border); background: var(--input-bg); color: var(--text-main); font-family: inherit; margin-bottom: 20px; transition: border-color 0.2s, background 0.3s, color 0.3s; }
-        input:focus, select:focus, textarea:focus { outline: none; border-color: var(--accent); }
-        textarea { resize: vertical; min-height: 100px; }
-        .row { display: flex; gap: 20px; } .col { flex: 1; }
-        .chip-group { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 20px; }
-        .chip-group label { background: var(--input-bg); border: 1px solid var(--border); padding: 8px 16px; border-radius: 20px; cursor: pointer; font-size: 13px; margin: 0; transition: 0.2s; user-select: none; color: var(--text-muted); }
-        .chip-group label:hover { border-color: var(--text-muted); background: var(--chip-hover); }
-        .chip-group input { display: none; }
-        .chip-group input:checked + span { color: white; font-weight: 500; }
-        .chip-group label:has(input:checked) { background: var(--accent); border-color: var(--accent); color: white; }
-        .hidden { display: none; }
-        .conditional-box { background: rgba(59, 130, 246, 0.08); padding: 15px; border-radius: 8px; border-left: 3px solid var(--accent); margin-bottom: 20px; }
-        [data-theme="light"] .conditional-box { background: #eff6ff; }
-        .actions { display: flex; justify-content: space-between; margin-top: 20px; padding-top: 20px; border-top: 1px solid var(--border); }
-        button { padding: 12px 24px; border-radius: 8px; font-weight: 600; cursor: pointer; border: none; font-size: 14px; transition: 0.2s; }
-        .btn-next { background: var(--accent); color: white; }
-        .btn-next:hover { opacity: 0.9; }
-        .btn-prev { background: transparent; color: var(--text-muted); border: 1px solid var(--border); }
-        .btn-prev:hover { border-color: var(--text-main); color: var(--text-main); }
-        .btn-prev:disabled { opacity: 0.3; cursor: not-allowed; }
-        #loadingOverlay { display: none; position: fixed; top:0; left:0; width:100%; height:100%; background: rgba(15, 23, 42, 0.95); z-index: 100; align-items: center; justify-content: center; flex-direction: column; }
-        [data-theme="light"] #loadingOverlay { background: rgba(255, 255, 255, 0.95); }
-        .spinner { width: 40px; height: 40px; border: 4px solid rgba(100,100,100,0.2); border-top: 4px solid var(--accent); border-radius: 50%; animation: spin 1s linear infinite; margin-bottom: 20px; }
-        @keyframes spin { to { transform: rotate(360deg); } }
+    <meta charset="utf-8"/>
+    <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+    <title>MarketCrew - Intake Wizard</title>
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+    <link href="https://cdn.jsdelivr.net/npm/tom-select@2.2.2/dist/css/tom-select.default.min.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/tom-select@2.2.2/dist/js/tom-select.complete.min.js"></script>
+    <script id="tailwind-config">
+        tailwind.config = {
+            theme: {
+                extend: {
+                    "colors": {
+                        "primary": "#c2652a",
+                        "on-primary": "#ffffff",
+                        "primary-container": "#ffdbcd",
+                        "on-primary-container": "#3d1800",
+                        "secondary": "#76574a",
+                        "on-secondary": "#ffffff",
+                        "secondary-container": "#ffd9cb",
+                        "on-secondary-container": "#2c150c",
+                        "tertiary": "#6b5e2f",
+                        "on-tertiary": "#ffffff",
+                        "tertiary-container": "#f5e2a7",
+                        "on-tertiary-container": "#231b00",
+                        "error": "#ba1a1a",
+                        "on-error": "#ffffff",
+                        "error-container": "#ffdad6",
+                        "on-error-container": "#410002",
+                        "background": "#fffbff",
+                        "on-background": "#201a18",
+                        "surface": "#fffbff",
+                        "on-surface": "#201a18",
+                        "surface-variant": "#f4ded4",
+                        "on-surface-variant": "#53433d",
+                        "outline": "#85736b",
+                        "outline-variant": "#d8c2b9",
+                        "shadow": "#000000",
+                        "scrim": "#000000",
+                        "inverse-surface": "#362f2c",
+                        "inverse-on-surface": "#fbeeeb",
+                        "inverse-primary": "#ffb593",
+                        "surface-dim": "#e4d7d3",
+                        "surface-bright": "#fff8f6",
+                        "surface-container-lowest": "#ffffff",
+                        "surface-container-low": "#fef1ec",
+                        "surface-container": "#f8ebe6",
+                        "surface-container-high": "#f2e5e0",
+                        "surface-container-highest": "#ecdfda",
+                        "accent-gradient": "linear-gradient(135deg, #c2652a 0%, #d87e45 100%)"
+                    },
+                    "borderRadius": {
+                        "DEFAULT": "0.5rem",
+                        "sm": "0.25rem",
+                        "md": "0.375rem",
+                        "lg": "0.5rem",
+                        "xl": "0.75rem",
+                        "2xl": "1rem",
+                        "3xl": "1.5rem",
+                        "full": "9999px"
+                    },
+                    "spacing": {
+                        "max-width-container": "800px",
+                        "xl": "40px",
+                        "md": "16px",
+                        "unit": "4px",
+                        "gutter": "20px",
+                        "max-width-content": "650px",
+                        "sm": "8px",
+                        "xs": "4px",
+                        "lg": "24px"
+                    },
+                    "fontFamily": {
+                        "headline-lg": ["Manrope"],
+                        "headline-md": ["Manrope"],
+                        "headline-sm": ["Manrope"],
+                        "headline-xl": ["Manrope"],
+                        "caption": ["Manrope"],
+                        "label-md": ["Manrope"],
+                        "body-lg": ["Manrope"],
+                        "body-sm": ["Manrope"],
+                        "body-md": ["Manrope"],
+                        "label-sm": ["Manrope"]
+                    },
+                    "fontSize": {
+                        "headline-lg": ["32px", { "lineHeight": "1.3", "fontWeight": "600" }],
+                        "headline-md": ["24px", { "lineHeight": "1.4", "fontWeight": "600" }],
+                        "headline-sm": ["20px", { "lineHeight": "1.4", "fontWeight": "600" }],
+                        "headline-xl": ["48px", { "lineHeight": "1.2", "letterSpacing": "-0.02em", "fontWeight": "700" }],
+                        "caption": ["11px", { "lineHeight": "1.4", "fontWeight": "400" }],
+                        "label-md": ["14px", { "lineHeight": "1", "letterSpacing": "0.01em", "fontWeight": "600" }],
+                        "body-lg": ["18px", { "lineHeight": "1.6", "fontWeight": "400" }],
+                        "body-sm": ["14px", { "lineHeight": "1.5", "fontWeight": "400" }],
+                        "body-md": ["16px", { "lineHeight": "1.5", "fontWeight": "400" }],
+                        "label-sm": ["12px", { "lineHeight": "1", "fontWeight": "500" }]
+                    }
+                }
+            }
+        }
+    </script>
+    <style type="text/tailwindcss">
+        body {
+            background-color: theme('colors.surface-container-low');
+            color: theme('colors.on-surface');
+            min-height: 100vh;
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        .glass-card {
+            background: theme('colors.surface');
+            border: 1px solid theme('colors.surface-container-highest');
+            box-shadow: 0 4px 20px 0 rgba(0, 0, 0, 0.05);
+        }
+
+        .input-inset {
+            background: theme('colors.surface-container');
+            border: 1px solid theme('colors.surface-container-highest');
+            transition: all 0.2s ease;
+        }
         
+        .input-inset:focus-within {
+            border-color: theme('colors.primary');
+            background: theme('colors.surface');
+            box-shadow: 0 0 0 1px theme('colors.primary');
+        }
+
+        .btn-primary {
+            background: theme('colors.primary');
+            color: theme('colors.on-primary');
+            font-weight: 600;
+            border: none;
+            transition: all 0.3s ease;
+        }
         
-        .mode-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 15px; margin-bottom: 30px; }
-        @media(max-width: 650px) { .mode-grid { grid-template-columns: 1fr; } }
-        .mode-card { border: 2px solid var(--border); padding: 15px; border-radius: 12px; cursor: pointer; transition: 0.2s; text-align: center; background: rgba(0,0,0,0.2); }
-        .mode-card:hover { border-color: var(--accent); background: rgba(59, 130, 246, 0.1); }
-        .mode-card.selected { border-color: var(--accent); background: rgba(59, 130, 246, 0.2); box-shadow: 0 0 15px rgba(59, 130, 246, 0.3); }
-        .mode-icon { font-size: 26px; display: block; margin-bottom: 8px; }
-        .mode-title { font-weight: bold; font-size: 15px; display: block; color: var(--text-main); margin-bottom: 5px; }
-        .mode-desc { font-size: 11px; color: var(--text-muted); display: block; }
+        .btn-primary:hover {
+            background: theme('colors.secondary');
+            transform: translateY(-1px);
+            box-shadow: 0 4px 10px rgba(194, 101, 42, 0.2);
+        }
+
+        .btn-secondary {
+            background: transparent;
+            color: theme('colors.on-surface');
+            border: 1px solid theme('colors.outline-variant');
+            transition: all 0.3s ease;
+        }
+
+        .btn-secondary:hover {
+            background: theme('colors.surface-variant');
+            border-color: theme('colors.outline');
+        }
+
+        .mode-card {
+            transition: all 0.3s ease;
+            cursor: pointer;
+            border: 1px solid theme('colors.outline-variant');
+            background: theme('colors.surface');
+        }
+
+        .mode-card:hover {
+            transform: translateY(-2px);
+            background: theme('colors.surface-container-low');
+            border-color: theme('colors.outline');
+        }
+        
+        .mode-card.selected {
+            border-color: theme('colors.primary');
+            border-width: 2px;
+            background: theme('colors.primary-container');
+        }
+        
+        .mode-card.selected .material-symbols-outlined,
+        .mode-card.selected h3 {
+            color: theme('colors.on-primary-container');
+        }
+
+        /* Loading Overlay */
+        .loading-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(255, 251, 255, 0.9);
+            backdrop-filter: blur(10px);
+            z-index: 1000;
+            display: none; /* Hidden by default */
+            justify-content: center;
+            align-items: center;
+            flex-direction: column;
+        }
+
+        .circular-dash {
+            width: 64px;
+            height: 64px;
+            border: 4px solid theme('colors.surface-variant');
+            border-top-color: theme('colors.primary');
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        .wizard-step {
+            display: none;
+        }
+        .wizard-step.active {
+            display: block;
+        }
+
+        /* Custom TomSelect overrides for our theme */
+        .ts-wrapper {
+            padding: 0 !important;
+            margin: 0 !important;
+            width: 100%;
+        }
+        .ts-control {
+            background: transparent !important;
+            border: none !important;
+            padding: 0 8px 4px 8px !important;
+            color: theme('colors.on-surface') !important;
+            font-family: inherit !important;
+            font-size: inherit !important;
+            box-shadow: none !important;
+            cursor: pointer;
+            min-height: auto !important;
+            display: flex;
+            align-items: center;
+        }
+        .ts-control > input {
+            color: inherit !important;
+            font-family: inherit !important;
+            font-size: inherit !important;
+        }
+        .ts-dropdown {
+            border-radius: 1rem !important;
+            border: 1px solid theme('colors.surface-container-highest') !important;
+            background-color: theme('colors.surface') !important;
+            box-shadow: 0 8px 24px 0 rgba(0, 0, 0, 0.08) !important;
+            margin-top: 8px !important;
+            overflow: hidden;
+            color: theme('colors.on-surface') !important;
+            font-family: inherit !important;
+            font-size: 16px !important;
+            padding: 8px !important;
+            z-index: 9999 !important;
+        }
+        .ts-dropdown .option {
+            padding: 10px 16px !important;
+            cursor: pointer;
+            border-radius: 0.5rem;
+            margin-bottom: 2px;
+            transition: all 0.2s ease;
+        }
+        .ts-dropdown .option:hover, .ts-dropdown .option.active {
+            background-color: theme('colors.primary-container') !important;
+            color: theme('colors.on-primary-container') !important;
+        }
     </style>
 </head>
-<body>
+<body class="antialiased">
+    <header class="fixed top-0 w-full bg-surface/80 backdrop-blur-md px-lg py-md flex justify-center items-center z-50 border-b border-surface-container-highest">
+        <h1 class="font-headline-md text-headline-md font-bold text-primary tracking-tight">MarketCrew</h1>
+    </header>
 
-<div class="container">
-    <button class="theme-toggle" id="themeBtn" onclick="toggleTheme()" type="button">
-        <span id="themeIcon">☀️</span> <span id="themeText">Light Mode</span>
-    </button>
+    <main class="pt-24 pb-xl px-md md:px-lg flex justify-center items-start min-h-screen">
+        <div class="w-full max-w-max-width-container glass-card rounded-2xl p-md md:p-xl relative overflow-hidden mt-md">
+            <!-- Progress Indicator -->
+            <div class="mb-xl">
+                <div class="flex justify-between items-center mb-sm">
+                    <span class="font-label-md text-label-md text-primary" id="stepIndicator">Step 1 of 7</span>
+                    <span class="font-label-md text-label-md text-on-surface-variant" id="stepTitle">Initialize Project</span>
+                </div>
+                <div class="w-full h-1.5 rounded-full bg-surface-variant overflow-hidden relative">
+                    <div id="progressBar" class="absolute top-0 left-0 h-full w-[14%] bg-primary rounded-full transition-all duration-500 ease-in-out"></div>
+                </div>
+            </div>
 
-    <div class="wizard-header">
-        <h1>Strategic Intelligence AI</h1>
-        <div class="progress-bar-container">
-            <div class="progress-bar" id="progressBar"></div>
+            <form id="wizardForm" action="/submit" method="POST" novalidate>
+
+<!-- Step 1 -->
+<div class="wizard-step active" id="step-1">
+    <h2 class="font-headline-lg text-headline-lg text-on-surface mb-md">Initialize Project</h2>
+    <p class="font-body-md text-body-md text-on-surface-variant mb-lg">Select the primary objective for this intelligence sprint and provide basic identifiers.</p>
+    
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-md mb-xl">
+        <div class="mode-card rounded-xl p-lg text-center flex flex-col items-center group relative overflow-hidden" onclick="selectMode('analysis')">
+            <span class="material-symbols-outlined text-4xl mb-sm text-outline group-hover:text-primary group-hover:scale-110 transition-all">analytics</span>
+            <h3 class="font-headline-sm text-headline-sm font-semibold text-on-surface mb-xs">Analysis</h3>
+            <p class="font-caption text-caption text-on-surface-variant">1 PDF: Market, SWOT & Trends</p>
         </div>
-        <span class="step-indicator" id="stepIndicator">Step 1 of 7</span>
+        <div class="mode-card rounded-xl p-lg text-center flex flex-col items-center group relative overflow-hidden" onclick="selectMode('strategy')">
+            <span class="material-symbols-outlined text-4xl mb-sm text-outline group-hover:text-primary group-hover:scale-110 transition-all">insights</span>
+            <h3 class="font-headline-sm text-headline-sm font-semibold text-on-surface mb-xs">Strategy</h3>
+            <p class="font-caption text-caption text-on-surface-variant">1 PDF: Roadmap & Tactics</p>
+        </div>
+        <div class="mode-card selected rounded-xl p-lg text-center flex flex-col items-center group relative overflow-hidden" onclick="selectMode('both')">
+            <span class="material-symbols-outlined text-4xl mb-sm text-primary group-hover:scale-110 transition-transform">layers</span>
+            <h3 class="font-headline-sm text-headline-sm font-semibold text-on-surface mb-xs">Full Suite</h3>
+            <p class="font-caption text-caption text-on-surface-variant">Generates BOTH Phase 1 & 2</p>
+        </div>
+    </div>
+    <input type="hidden" name="report_mode" id="report_mode" value="both">
+    <hr class="border-t border-surface-container-highest my-xl">
+
+    <h2 class="font-headline-md text-headline-md text-on-surface mb-sm">Brand & Market Basics</h2>
+    <p class="font-body-sm text-body-sm text-on-surface-variant mb-md">Define your category and where you want the research to focus.</p>
+
+<div class="input-inset rounded-xl p-sm flex flex-col mb-md">
+    <label class="font-label-sm text-label-sm text-primary mb-xs px-sm pt-xs" for="brand_name">Brand / Company Name *</label>
+    <input class="bg-transparent border-none text-on-surface font-body-md text-body-md focus:ring-0 px-sm pb-xs placeholder:text-outline" type="text" name="brand_name" id="brand_name" placeholder="e.g. Jahagirdar Foods" required>
+</div>
+<div class="input-inset rounded-xl p-sm flex flex-col mb-md">
+    <label class="font-label-sm text-label-sm text-primary mb-xs px-sm pt-xs" for="website_url">Website URL (Optional)</label>
+    <input class="bg-transparent border-none text-on-surface font-body-md text-body-md focus:ring-0 px-sm pb-xs placeholder:text-outline" type="url" name="website_url" id="website_url" placeholder="https://example.com" >
+</div>
+<div class="grid grid-cols-1 md:grid-cols-2 gap-md">
+<div class="input-inset rounded-xl p-sm flex flex-col mb-md">
+    <label class="font-label-sm text-label-sm text-primary mb-xs px-sm pt-xs" for="industry">Industry / Category *</label>
+    <select class="bg-transparent border-none text-on-surface font-body-md text-body-md focus:ring-0 px-sm pb-xs" name="industry" id="industry" required onchange="checkOtherCategory()">
+        <option value="" class="text-on-surface bg-surface">Select...</option>
+        <option value="FMCG" class="text-on-surface bg-surface">FMCG</option>
+        <option value="Food & Beverage" class="text-on-surface bg-surface">Food & Beverage</option>
+        <option value="Beauty & Personal Care" class="text-on-surface bg-surface">Beauty & Personal Care</option>
+        <option value="Health & Wellness" class="text-on-surface bg-surface">Health & Wellness</option>
+        <option value="Fashion" class="text-on-surface bg-surface">Fashion</option>
+        <option value="EdTech" class="text-on-surface bg-surface">EdTech</option>
+        <option value="FinTech" class="text-on-surface bg-surface">FinTech</option>
+        <option value="Local Services" class="text-on-surface bg-surface">Local Services</option>
+        <option value="Other" class="text-on-surface bg-surface">Other</option>
+    </select>
+</div>
+<div class="input-inset rounded-xl p-sm flex flex-col mb-md">
+    <label class="font-label-sm text-label-sm text-primary mb-xs px-sm pt-xs" for="business_stage">Business Stage *</label>
+    <select class="bg-transparent border-none text-on-surface font-body-md text-body-md focus:ring-0 px-sm pb-xs" name="business_stage" id="business_stage" required>
+        <option value="Idea" class="text-on-surface bg-surface">Idea Phase</option>
+        <option value="Pre-launch" class="text-on-surface bg-surface">Pre-launch</option>
+        <option value="Launched" class="text-on-surface bg-surface">Launched</option>
+        <option value="Scaling" class="text-on-surface bg-surface">Scaling</option>
+    </select>
+</div>
+</div>
+<div id="category_other_wrap" class="hidden">
+<div class="input-inset rounded-xl p-sm flex flex-col mb-md">
+    <label class="font-label-sm text-label-sm text-primary mb-xs px-sm pt-xs" for="category_other">Specify Category</label>
+    <input class="bg-transparent border-none text-on-surface font-body-md text-body-md focus:ring-0 px-sm pb-xs placeholder:text-outline" type="text" name="category_other" id="category_other" placeholder="e.g. Home Decor" >
+</div>
+</div>
+<div class="grid grid-cols-1 md:grid-cols-2 gap-md">
+<div class="input-inset rounded-xl p-sm flex flex-col mb-md">
+    <label class="font-label-sm text-label-sm text-primary mb-xs px-sm pt-xs" for="timeline">Research Timeline *</label>
+    <select class="bg-transparent border-none text-on-surface font-body-md text-body-md focus:ring-0 px-sm pb-xs" name="timeline" id="timeline" required>
+        <option value="ASAP" class="text-on-surface bg-surface">ASAP</option>
+        <option value="7 days" class="text-on-surface bg-surface">7 days</option>
+        <option value="Flexible" class="text-on-surface bg-surface">Flexible</option>
+    </select>
+</div>
+<div class="input-inset rounded-xl p-sm flex flex-col mb-md">
+    <label class="font-label-sm text-label-sm text-primary mb-xs px-sm pt-xs" for="location">Primary Countries *</label>
+    <input class="bg-transparent border-none text-on-surface font-body-md text-body-md focus:ring-0 px-sm pb-xs placeholder:text-outline" type="text" name="location" id="location" placeholder="e.g. India, UAE" required>
+</div>
+</div>
+<div class="input-inset rounded-xl p-sm flex flex-col mb-md">
+    <label class="font-label-sm text-label-sm text-primary mb-xs px-sm pt-xs" for="cities">Target Cities (Optional)</label>
+    <input class="bg-transparent border-none text-on-surface font-body-md text-body-md focus:ring-0 px-sm pb-xs placeholder:text-outline" type="text" name="cities" id="cities" placeholder="e.g. Mumbai, Pune, Nashik" >
+</div>
+</div>
+<!-- Step 2 -->
+<div class="wizard-step" id="step-2">
+    <h2 class="font-headline-lg text-headline-lg text-on-surface mb-md">Research Objective & Decision</h2>
+    <p class="font-body-md text-body-md text-on-surface-variant mb-lg">Prevent generic outputs by anchoring research to a real decision.</p>
+<div class="input-inset rounded-xl p-sm flex flex-col mb-md">
+    <label class="font-label-sm text-label-sm text-primary mb-xs px-sm pt-xs" for="core_question">Core Business Question *</label>
+    <div class="font-caption text-caption text-on-surface-variant px-sm mb-xs">e.g. Which segment should we target for our next 90 days of Meta ads?</div>
+    <textarea class="bg-transparent border-none text-on-surface font-body-md text-body-md focus:ring-0 px-sm pb-xs placeholder:text-outline resize-y min-h-[100px]" name="core_question" id="core_question" placeholder="" rows="4" required></textarea>
+</div>
+<div class="mb-md">
+    <label class="font-label-sm text-label-sm text-primary mb-xs block px-sm">Primary Objectives (Select up to 5)</label>
+    <div class="flex flex-wrap gap-sm px-sm">
+        <label class="cursor-pointer">
+            <input type="checkbox" name="objectives" value="Market sizing" class="peer hidden" >
+            <span class="inline-block px-md py-sm rounded-full border border-outline-variant bg-surface text-on-surface-variant font-body-sm text-body-sm peer-checked:bg-primary peer-checked:text-on-primary peer-checked:border-primary hover:bg-surface-variant transition-colors">Market sizing</span>
+        </label>
+        <label class="cursor-pointer">
+            <input type="checkbox" name="objectives" value="Customer segmentation" class="peer hidden" >
+            <span class="inline-block px-md py-sm rounded-full border border-outline-variant bg-surface text-on-surface-variant font-body-sm text-body-sm peer-checked:bg-primary peer-checked:text-on-primary peer-checked:border-primary hover:bg-surface-variant transition-colors">Customer segmentation</span>
+        </label>
+        <label class="cursor-pointer">
+            <input type="checkbox" name="objectives" value="Competitor analysis" class="peer hidden" >
+            <span class="inline-block px-md py-sm rounded-full border border-outline-variant bg-surface text-on-surface-variant font-body-sm text-body-sm peer-checked:bg-primary peer-checked:text-on-primary peer-checked:border-primary hover:bg-surface-variant transition-colors">Competitor analysis</span>
+        </label>
+        <label class="cursor-pointer">
+            <input type="checkbox" name="objectives" value="Pricing sensitivity" class="peer hidden" >
+            <span class="inline-block px-md py-sm rounded-full border border-outline-variant bg-surface text-on-surface-variant font-body-sm text-body-sm peer-checked:bg-primary peer-checked:text-on-primary peer-checked:border-primary hover:bg-surface-variant transition-colors">Pricing sensitivity</span>
+        </label>
+        <label class="cursor-pointer">
+            <input type="checkbox" name="objectives" value="Messaging" class="peer hidden" >
+            <span class="inline-block px-md py-sm rounded-full border border-outline-variant bg-surface text-on-surface-variant font-body-sm text-body-sm peer-checked:bg-primary peer-checked:text-on-primary peer-checked:border-primary hover:bg-surface-variant transition-colors">Messaging</span>
+        </label>
+        <label class="cursor-pointer">
+            <input type="checkbox" name="objectives" value="Channel strategy" class="peer hidden" >
+            <span class="inline-block px-md py-sm rounded-full border border-outline-variant bg-surface text-on-surface-variant font-body-sm text-body-sm peer-checked:bg-primary peer-checked:text-on-primary peer-checked:border-primary hover:bg-surface-variant transition-colors">Channel strategy</span>
+        </label>
+    </div>
+</div>
+<div class="input-inset rounded-xl p-sm flex flex-col mb-md">
+    <label class="font-label-sm text-label-sm text-primary mb-xs px-sm pt-xs" for="decision_type">Decision to Influence *</label>
+    <select class="bg-transparent border-none text-on-surface font-body-md text-body-md focus:ring-0 px-sm pb-xs" name="decision_type" id="decision_type" required>
+        <option value="Launch" class="text-on-surface bg-surface">Launch</option>
+        <option value="Scale" class="text-on-surface bg-surface">Scale</option>
+        <option value="Pivot" class="text-on-surface bg-surface">Pivot</option>
+        <option value="Reprice" class="text-on-surface bg-surface">Reprice</option>
+        <option value="Stop" class="text-on-surface bg-surface">Stop</option>
+    </select>
+</div>
+<div class="input-inset rounded-xl p-sm flex flex-col mb-md">
+    <label class="font-label-sm text-label-sm text-primary mb-xs px-sm pt-xs" for="assumptions">Top 3 Assumptions (Optional)</label>
+    <textarea class="bg-transparent border-none text-on-surface font-body-md text-body-md focus:ring-0 px-sm pb-xs placeholder:text-outline resize-y min-h-[100px]" name="assumptions" id="assumptions" placeholder="1) ..." rows="4" ></textarea>
+</div>
+</div>
+<!-- Step 3 -->
+<div class="wizard-step" id="step-3">
+    <h2 class="font-headline-lg text-headline-lg text-on-surface mb-md">Product & Offering</h2>
+    <p class="font-body-md text-body-md text-on-surface-variant mb-lg">Anchor research to real product, pricing, and availability.</p>
+<div class="grid grid-cols-1 md:grid-cols-2 gap-md">
+<div class="input-inset rounded-xl p-sm flex flex-col mb-md">
+    <label class="font-label-sm text-label-sm text-primary mb-xs px-sm pt-xs" for="product_type">Product Type *</label>
+    <select class="bg-transparent border-none text-on-surface font-body-md text-body-md focus:ring-0 px-sm pb-xs" name="product_type" id="product_type" required>
+        <option value="Physical" class="text-on-surface bg-surface">Physical</option>
+        <option value="Digital" class="text-on-surface bg-surface">Digital</option>
+        <option value="Subscription" class="text-on-surface bg-surface">Subscription</option>
+        <option value="Service" class="text-on-surface bg-surface">Service</option>
+    </select>
+</div>
+<div class="input-inset rounded-xl p-sm flex flex-col mb-md">
+    <label class="font-label-sm text-label-sm text-primary mb-xs px-sm pt-xs" for="usp">USP / Differentiator</label>
+    <input class="bg-transparent border-none text-on-surface font-body-md text-body-md focus:ring-0 px-sm pb-xs placeholder:text-outline" type="text" name="usp" id="usp" placeholder="e.g. Baked fresh daily" >
+</div>
+</div>
+<div class="input-inset rounded-xl p-sm flex flex-col mb-md">
+    <label class="font-label-sm text-label-sm text-primary mb-xs px-sm pt-xs" for="product_desc">Short Description *</label>
+    <input class="bg-transparent border-none text-on-surface font-body-md text-body-md focus:ring-0 px-sm pb-xs placeholder:text-outline" type="text" name="product_desc" id="product_desc" placeholder="" required>
+</div>
+<div class="input-inset rounded-xl p-sm flex flex-col mb-md">
+    <label class="font-label-sm text-label-sm text-primary mb-xs px-sm pt-xs" for="features">Key Features (One per line) *</label>
+    <textarea class="bg-transparent border-none text-on-surface font-body-md text-body-md focus:ring-0 px-sm pb-xs placeholder:text-outline resize-y min-h-[100px]" name="features" id="features" placeholder="High Protein&#10;No Preservatives" rows="4" required></textarea>
+</div>
+<div class="grid grid-cols-1 md:grid-cols-3 gap-md">
+<div class="input-inset rounded-xl p-sm flex flex-col mb-md">
+    <label class="font-label-sm text-label-sm text-primary mb-xs px-sm pt-xs" for="currency">Currency</label>
+    <input class="bg-transparent border-none text-on-surface font-body-md text-body-md focus:ring-0 px-sm pb-xs placeholder:text-outline" type="text" name="currency" id="currency" placeholder="" value="INR">
+</div>
+<div class="input-inset rounded-xl p-sm flex flex-col mb-md">
+    <label class="font-label-sm text-label-sm text-primary mb-xs px-sm pt-xs" for="price_min">Min Price</label>
+    <input class="bg-transparent border-none text-on-surface font-body-md text-body-md focus:ring-0 px-sm pb-xs placeholder:text-outline" type="number" name="price_min" id="price_min" placeholder="0" >
+</div>
+<div class="input-inset rounded-xl p-sm flex flex-col mb-md">
+    <label class="font-label-sm text-label-sm text-primary mb-xs px-sm pt-xs" for="price_max">Max Price</label>
+    <input class="bg-transparent border-none text-on-surface font-body-md text-body-md focus:ring-0 px-sm pb-xs placeholder:text-outline" type="number" name="price_max" id="price_max" placeholder="1000" >
+</div>
+</div>
+<div class="input-inset rounded-xl p-sm flex flex-col mb-md">
+    <label class="font-label-sm text-label-sm text-primary mb-xs px-sm pt-xs" for="has_subscription">Has Subscription? *</label>
+    <select class="bg-transparent border-none text-on-surface font-body-md text-body-md focus:ring-0 px-sm pb-xs" name="has_subscription" id="has_subscription" required onchange="toggleSubscription()">
+        <option value="No" class="text-on-surface bg-surface">No</option>
+        <option value="Yes" class="text-on-surface bg-surface">Yes</option>
+    </select>
+</div>
+<div id="subscription_wrap" class="hidden">
+<div class="input-inset rounded-xl p-sm flex flex-col mb-md">
+    <label class="font-label-sm text-label-sm text-primary mb-xs px-sm pt-xs" for="subscription_plans">Subscription Plans (Plan | Price | Cycle)</label>
+    <textarea class="bg-transparent border-none text-on-surface font-body-md text-body-md focus:ring-0 px-sm pb-xs placeholder:text-outline resize-y min-h-[100px]" name="subscription_plans" id="subscription_plans" placeholder="Basic | 499 | Monthly" rows="4" ></textarea>
+</div>
+</div>
+<div class="mb-md">
+    <label class="font-label-sm text-label-sm text-primary mb-xs block px-sm">Availability Channels</label>
+    <div class="flex flex-wrap gap-sm px-sm">
+        <label class="cursor-pointer">
+            <input type="checkbox" name="availability" value="D2C" class="peer hidden" >
+            <span class="inline-block px-md py-sm rounded-full border border-outline-variant bg-surface text-on-surface-variant font-body-sm text-body-sm peer-checked:bg-primary peer-checked:text-on-primary peer-checked:border-primary hover:bg-surface-variant transition-colors">D2C</span>
+        </label>
+        <label class="cursor-pointer">
+            <input type="checkbox" name="availability" value="Marketplaces" class="peer hidden" >
+            <span class="inline-block px-md py-sm rounded-full border border-outline-variant bg-surface text-on-surface-variant font-body-sm text-body-sm peer-checked:bg-primary peer-checked:text-on-primary peer-checked:border-primary hover:bg-surface-variant transition-colors">Marketplaces</span>
+        </label>
+        <label class="cursor-pointer">
+            <input type="checkbox" name="availability" value="Offline" class="peer hidden" >
+            <span class="inline-block px-md py-sm rounded-full border border-outline-variant bg-surface text-on-surface-variant font-body-sm text-body-sm peer-checked:bg-primary peer-checked:text-on-primary peer-checked:border-primary hover:bg-surface-variant transition-colors">Offline</span>
+        </label>
+    </div>
+</div>
+</div>
+<!-- Step 4 -->
+<div class="wizard-step" id="step-4">
+    <h2 class="font-headline-lg text-headline-lg text-on-surface mb-md">Target Consumer</h2>
+    <p class="font-body-md text-body-md text-on-surface-variant mb-lg">Drives personas and messaging hooks.</p>
+<div class="grid grid-cols-1 md:grid-cols-2 gap-md">
+<div class="input-inset rounded-xl p-sm flex flex-col mb-md">
+    <label class="font-label-sm text-label-sm text-primary mb-xs px-sm pt-xs" for="customer_type">Customer Type *</label>
+    <select class="bg-transparent border-none text-on-surface font-body-md text-body-md focus:ring-0 px-sm pb-xs" name="customer_type" id="customer_type" required>
+        <option value="Individual" class="text-on-surface bg-surface">Individual</option>
+        <option value="Household" class="text-on-surface bg-surface">Household Buyer</option>
+        <option value="Business" class="text-on-surface bg-surface">Business (B2B)</option>
+    </select>
+</div>
+<div class="input-inset rounded-xl p-sm flex flex-col mb-md">
+    <label class="font-label-sm text-label-sm text-primary mb-xs px-sm pt-xs" for="income_band">Income Band *</label>
+    <select class="bg-transparent border-none text-on-surface font-body-md text-body-md focus:ring-0 px-sm pb-xs" name="income_band" id="income_band" required>
+        <option value="Middle" class="text-on-surface bg-surface">Middle Class</option>
+        <option value="Upper Middle" class="text-on-surface bg-surface">Upper Middle</option>
+        <option value="High" class="text-on-surface bg-surface">High Income</option>
+        <option value="Low" class="text-on-surface bg-surface">Low Income</option>
+    </select>
+</div>
+</div>
+<div class="mb-md">
+    <label class="font-label-sm text-label-sm text-primary mb-xs block px-sm">Age Ranges</label>
+    <div class="flex flex-wrap gap-sm px-sm">
+        <label class="cursor-pointer">
+            <input type="checkbox" name="age_range" value="18-24" class="peer hidden" >
+            <span class="inline-block px-md py-sm rounded-full border border-outline-variant bg-surface text-on-surface-variant font-body-sm text-body-sm peer-checked:bg-primary peer-checked:text-on-primary peer-checked:border-primary hover:bg-surface-variant transition-colors">18-24</span>
+        </label>
+        <label class="cursor-pointer">
+            <input type="checkbox" name="age_range" value="25-34" class="peer hidden" >
+            <span class="inline-block px-md py-sm rounded-full border border-outline-variant bg-surface text-on-surface-variant font-body-sm text-body-sm peer-checked:bg-primary peer-checked:text-on-primary peer-checked:border-primary hover:bg-surface-variant transition-colors">25-34</span>
+        </label>
+        <label class="cursor-pointer">
+            <input type="checkbox" name="age_range" value="35-44" class="peer hidden" >
+            <span class="inline-block px-md py-sm rounded-full border border-outline-variant bg-surface text-on-surface-variant font-body-sm text-body-sm peer-checked:bg-primary peer-checked:text-on-primary peer-checked:border-primary hover:bg-surface-variant transition-colors">35-44</span>
+        </label>
+        <label class="cursor-pointer">
+            <input type="checkbox" name="age_range" value="45-54" class="peer hidden" >
+            <span class="inline-block px-md py-sm rounded-full border border-outline-variant bg-surface text-on-surface-variant font-body-sm text-body-sm peer-checked:bg-primary peer-checked:text-on-primary peer-checked:border-primary hover:bg-surface-variant transition-colors">45-54</span>
+        </label>
+        <label class="cursor-pointer">
+            <input type="checkbox" name="age_range" value="55+" class="peer hidden" >
+            <span class="inline-block px-md py-sm rounded-full border border-outline-variant bg-surface text-on-surface-variant font-body-sm text-body-sm peer-checked:bg-primary peer-checked:text-on-primary peer-checked:border-primary hover:bg-surface-variant transition-colors">55+</span>
+        </label>
+    </div>
+</div>
+<div class="input-inset rounded-xl p-sm flex flex-col mb-md">
+    <label class="font-label-sm text-label-sm text-primary mb-xs px-sm pt-xs" for="languages">Languages (Comma separated) *</label>
+    <input class="bg-transparent border-none text-on-surface font-body-md text-body-md focus:ring-0 px-sm pb-xs placeholder:text-outline" type="text" name="languages" id="languages" placeholder="English, Hindi, Marathi" required>
+</div>
+<div class="input-inset rounded-xl p-sm flex flex-col mb-md">
+    <label class="font-label-sm text-label-sm text-primary mb-xs px-sm pt-xs" for="pain_points">Known Pain Points *</label>
+    <textarea class="bg-transparent border-none text-on-surface font-body-md text-body-md focus:ring-0 px-sm pb-xs placeholder:text-outline resize-y min-h-[100px]" name="pain_points" id="pain_points" placeholder="e.g. Lack of time for cooking..." rows="4" required></textarea>
+</div>
+<div class="input-inset rounded-xl p-sm flex flex-col mb-md">
+    <label class="font-label-sm text-label-sm text-primary mb-xs px-sm pt-xs" for="buying_triggers">Buying Triggers *</label>
+    <textarea class="bg-transparent border-none text-on-surface font-body-md text-body-md focus:ring-0 px-sm pb-xs placeholder:text-outline resize-y min-h-[100px]" name="buying_triggers" id="buying_triggers" placeholder="e.g. Festive seasons, Health scares..." rows="4" required></textarea>
+</div>
+</div>
+<!-- Step 5 -->
+<div class="wizard-step" id="step-5">
+    <h2 class="font-headline-lg text-headline-lg text-on-surface mb-md">Current Marketing (Optional)</h2>
+    <p class="font-body-md text-body-md text-on-surface-variant mb-lg">Diagnose bottlenecks.</p>
+<div class="mb-md">
+    <label class="font-label-sm text-label-sm text-primary mb-xs block px-sm">Active Channels</label>
+    <div class="flex flex-wrap gap-sm px-sm">
+        <label class="cursor-pointer">
+            <input type="checkbox" name="platforms" value="Instagram" class="peer hidden" >
+            <span class="inline-block px-md py-sm rounded-full border border-outline-variant bg-surface text-on-surface-variant font-body-sm text-body-sm peer-checked:bg-primary peer-checked:text-on-primary peer-checked:border-primary hover:bg-surface-variant transition-colors">Instagram</span>
+        </label>
+        <label class="cursor-pointer">
+            <input type="checkbox" name="platforms" value="Facebook" class="peer hidden" >
+            <span class="inline-block px-md py-sm rounded-full border border-outline-variant bg-surface text-on-surface-variant font-body-sm text-body-sm peer-checked:bg-primary peer-checked:text-on-primary peer-checked:border-primary hover:bg-surface-variant transition-colors">Facebook</span>
+        </label>
+        <label class="cursor-pointer">
+            <input type="checkbox" name="platforms" value="Google" class="peer hidden" >
+            <span class="inline-block px-md py-sm rounded-full border border-outline-variant bg-surface text-on-surface-variant font-body-sm text-body-sm peer-checked:bg-primary peer-checked:text-on-primary peer-checked:border-primary hover:bg-surface-variant transition-colors">Google</span>
+        </label>
+        <label class="cursor-pointer">
+            <input type="checkbox" name="platforms" value="YouTube" class="peer hidden" >
+            <span class="inline-block px-md py-sm rounded-full border border-outline-variant bg-surface text-on-surface-variant font-body-sm text-body-sm peer-checked:bg-primary peer-checked:text-on-primary peer-checked:border-primary hover:bg-surface-variant transition-colors">YouTube</span>
+        </label>
+        <label class="cursor-pointer">
+            <input type="checkbox" name="platforms" value="Offline" class="peer hidden" >
+            <span class="inline-block px-md py-sm rounded-full border border-outline-variant bg-surface text-on-surface-variant font-body-sm text-body-sm peer-checked:bg-primary peer-checked:text-on-primary peer-checked:border-primary hover:bg-surface-variant transition-colors">Offline</span>
+        </label>
+    </div>
+</div>
+<div class="grid grid-cols-1 md:grid-cols-2 gap-md">
+<div class="input-inset rounded-xl p-sm flex flex-col mb-md">
+    <label class="font-label-sm text-label-sm text-primary mb-xs px-sm pt-xs" for="monthly_spend">Monthly Spend</label>
+    <select class="bg-transparent border-none text-on-surface font-body-md text-body-md focus:ring-0 px-sm pb-xs" name="monthly_spend" id="monthly_spend" >
+        <option value="0" class="text-on-surface bg-surface">0</option>
+        <option value="1-5k" class="text-on-surface bg-surface">1-5k</option>
+        <option value="5-20k" class="text-on-surface bg-surface">5-20k</option>
+        <option value="20k+" class="text-on-surface bg-surface">20k+</option>
+    </select>
+</div>
+<div class="input-inset rounded-xl p-sm flex flex-col mb-md">
+    <label class="font-label-sm text-label-sm text-primary mb-xs px-sm pt-xs" for="conversion_rate">Conversion Rate (0-1)</label>
+    <input class="bg-transparent border-none text-on-surface font-body-md text-body-md focus:ring-0 px-sm pb-xs placeholder:text-outline" type="number" name="conversion_rate" id="conversion_rate" placeholder="0.02" step="0.01">
+</div>
+</div>
+<div class="input-inset rounded-xl p-sm flex flex-col mb-md">
+    <label class="font-label-sm text-label-sm text-primary mb-xs px-sm pt-xs" for="whats_working">What's Working?</label>
+    <textarea class="bg-transparent border-none text-on-surface font-body-md text-body-md focus:ring-0 px-sm pb-xs placeholder:text-outline resize-y min-h-[100px]" name="whats_working" id="whats_working" placeholder="" rows="4" ></textarea>
+</div>
+<div class="input-inset rounded-xl p-sm flex flex-col mb-md">
+    <label class="font-label-sm text-label-sm text-primary mb-xs px-sm pt-xs" for="whats_not_working">What's NOT Working?</label>
+    <textarea class="bg-transparent border-none text-on-surface font-body-md text-body-md focus:ring-0 px-sm pb-xs placeholder:text-outline resize-y min-h-[100px]" name="whats_not_working" id="whats_not_working" placeholder="" rows="4" ></textarea>
+</div>
+</div>
+<!-- Step 6 -->
+<div class="wizard-step" id="step-6">
+    <h2 class="font-headline-lg text-headline-lg text-on-surface mb-md">Competitive Landscape</h2>
+    <p class="font-body-md text-body-md text-on-surface-variant mb-lg">Improve positioning accuracy.</p>
+<div class="input-inset rounded-xl p-sm flex flex-col mb-md">
+    <label class="font-label-sm text-label-sm text-primary mb-xs px-sm pt-xs" for="competitors">Top Competitors (One per line) *</label>
+    <textarea class="bg-transparent border-none text-on-surface font-body-md text-body-md focus:ring-0 px-sm pb-xs placeholder:text-outline resize-y min-h-[100px]" name="competitors" id="competitors" placeholder="Competitor A | URL&#10;Competitor B" rows="4" required></textarea>
+</div>
+<div class="input-inset rounded-xl p-sm flex flex-col mb-md">
+    <label class="font-label-sm text-label-sm text-primary mb-xs px-sm pt-xs" for="admired_brands">Brands You Admire</label>
+    <input class="bg-transparent border-none text-on-surface font-body-md text-body-md focus:ring-0 px-sm pb-xs placeholder:text-outline" type="text" name="admired_brands" id="admired_brands" placeholder="e.g. Amul, Mamaearth" >
+</div>
+<div class="input-inset rounded-xl p-sm flex flex-col mb-md">
+    <label class="font-label-sm text-label-sm text-primary mb-xs px-sm pt-xs" for="competitor_strengths">Why do customers choose them?</label>
+    <textarea class="bg-transparent border-none text-on-surface font-body-md text-body-md focus:ring-0 px-sm pb-xs placeholder:text-outline resize-y min-h-[100px]" name="competitor_strengths" id="competitor_strengths" placeholder="" rows="4" ></textarea>
+</div>
+</div>
+<!-- Step 7 -->
+<div class="wizard-step" id="step-7">
+    <h2 class="font-headline-lg text-headline-lg text-on-surface mb-md">Output Preferences</h2>
+    <p class="font-body-md text-body-md text-on-surface-variant mb-lg">Control tone, compliance, and format.</p>
+<div class="grid grid-cols-1 md:grid-cols-2 gap-md">
+<div class="input-inset rounded-xl p-sm flex flex-col mb-md">
+    <label class="font-label-sm text-label-sm text-primary mb-xs px-sm pt-xs" for="brand_personality">Brand Personality *</label>
+    <select class="bg-transparent border-none text-on-surface font-body-md text-body-md focus:ring-0 px-sm pb-xs" name="brand_personality" id="brand_personality" required>
+        <option value="Mass" class="text-on-surface bg-surface">Mass</option>
+        <option value="Premium" class="text-on-surface bg-surface">Premium</option>
+        <option value="Professional" class="text-on-surface bg-surface">Professional</option>
+        <option value="Youthful" class="text-on-surface bg-surface">Youthful</option>
+    </select>
+</div>
+<div class="input-inset rounded-xl p-sm flex flex-col mb-md">
+    <label class="font-label-sm text-label-sm text-primary mb-xs px-sm pt-xs" for="output_format">Output Format *</label>
+    <select class="bg-transparent border-none text-on-surface font-body-md text-body-md focus:ring-0 px-sm pb-xs" name="output_format" id="output_format" required>
+        <option value="PDF" class="text-on-surface bg-surface">PDF Report</option>
+        <option value="Text" class="text-on-surface bg-surface">Text Summary</option>
+    </select>
+</div>
+</div>
+<div class="mb-md">
+    <label class="font-label-sm text-label-sm text-primary mb-xs block px-sm">Desired Deliverables</label>
+    <div class="flex flex-wrap gap-sm px-sm">
+        <label class="cursor-pointer">
+            <input type="checkbox" name="deliverables" value="Market Report" class="peer hidden" checked>
+            <span class="inline-block px-md py-sm rounded-full border border-outline-variant bg-surface text-on-surface-variant font-body-sm text-body-sm peer-checked:bg-primary peer-checked:text-on-primary peer-checked:border-primary hover:bg-surface-variant transition-colors">Market Report</span>
+        </label>
+        <label class="cursor-pointer">
+            <input type="checkbox" name="deliverables" value="Personas" class="peer hidden" checked>
+            <span class="inline-block px-md py-sm rounded-full border border-outline-variant bg-surface text-on-surface-variant font-body-sm text-body-sm peer-checked:bg-primary peer-checked:text-on-primary peer-checked:border-primary hover:bg-surface-variant transition-colors">Personas</span>
+        </label>
+        <label class="cursor-pointer">
+            <input type="checkbox" name="deliverables" value="Strategy" class="peer hidden" checked>
+            <span class="inline-block px-md py-sm rounded-full border border-outline-variant bg-surface text-on-surface-variant font-body-sm text-body-sm peer-checked:bg-primary peer-checked:text-on-primary peer-checked:border-primary hover:bg-surface-variant transition-colors">Strategy</span>
+        </label>
+    </div>
+</div>
+<div class="input-inset rounded-xl p-sm flex flex-col mb-md">
+    <label class="font-label-sm text-label-sm text-primary mb-xs px-sm pt-xs" for="has_compliance">Compliance Constraints? *</label>
+    <select class="bg-transparent border-none text-on-surface font-body-md text-body-md focus:ring-0 px-sm pb-xs" name="has_compliance" id="has_compliance" required onchange="toggleCompliance()">
+        <option value="No" class="text-on-surface bg-surface">No</option>
+        <option value="Yes" class="text-on-surface bg-surface">Yes</option>
+    </select>
+</div>
+<div id="compliance_wrap" class="hidden">
+<div class="input-inset rounded-xl p-sm flex flex-col mb-md">
+    <label class="font-label-sm text-label-sm text-primary mb-xs px-sm pt-xs" for="compliance_notes">Compliance Notes</label>
+    <textarea class="bg-transparent border-none text-on-surface font-body-md text-body-md focus:ring-0 px-sm pb-xs placeholder:text-outline resize-y min-h-[100px]" name="compliance_notes" id="compliance_notes" placeholder="e.g. No medical claims" rows="4" ></textarea>
+</div>
+</div>
+</div>
+
+                <!-- Footer Actions -->
+                <div class="mt-xl flex justify-between items-center pt-md border-t border-surface-container-highest">
+                    <button type="button" id="prevBtn" class="btn-secondary px-lg py-sm rounded-full font-label-md text-label-md flex items-center gap-xs invisible" onclick="changeStep(-1)">
+                        <span class="material-symbols-outlined text-sm">arrow_back</span>
+                        Back
+                    </button>
+                    <button type="button" id="nextBtn" class="btn-primary px-lg py-sm rounded-full font-label-md text-label-md flex items-center gap-xs" onclick="changeStep(1)">
+                        Next Step
+                        <span class="material-symbols-outlined text-sm">arrow_forward</span>
+                    </button>
+                    <button type="submit" id="submitBtn" class="btn-primary px-lg py-sm rounded-full font-label-md text-label-md items-center gap-xs hidden">
+                        Generate Reports
+                        <span class="material-symbols-outlined text-sm">check</span>
+                    </button>
+                </div>
+            </form>
+        </div>
+    </main>
+
+    <!-- Loading Overlay -->
+    <div class="loading-overlay" id="loadingOverlay">
+        <div class="circular-dash mb-md"></div>
+        <p class="font-headline-md text-headline-md text-primary font-semibold" id="loadingTitle">Processing Market Data...</p>
+        <p class="font-body-sm text-body-sm text-on-surface-variant mt-sm" id="loadingSub">This usually takes 30-60 seconds</p>
     </div>
 
-    <form id="wizardForm" action="/submit" method="POST" novalidate>
-        <div class="card">
+    <script>
+        let currentStep = 1;
+        const totalSteps = 7;
+        const stepTitles = [
+            "Initialize Project",
+            "Research Objective & Decision",
+            "Product & Offering",
+            "Target Consumer",
+            "Current Marketing",
+            "Competitive Landscape",
+            "Output Preferences"
+        ];
+
+        function selectMode(mode) {
+            document.getElementById('report_mode').value = mode;
+            document.querySelectorAll('.mode-card').forEach(el => el.classList.remove('selected'));
+            event.currentTarget.classList.add('selected');
             
-            <div class="step active" id="step1">
-                <h2 style="color:var(--accent);">1. Select Intelligence Mode</h2>
-                <div class="mode-grid">
-                    <div class="mode-card" onclick="selectMode('analysis')">
-                        <span class="mode-icon">📊</span>
-                        <span class="mode-title">Analysis</span>
-                        <span class="mode-desc">1 PDF: Market, SWOT & Trends</span>
-                    </div>
-                    <div class="mode-card" onclick="selectMode('strategy')">
-                        <span class="mode-icon">🚀</span>
-                        <span class="mode-title">Strategy</span>
-                        <span class="mode-desc">1 PDF: Roadmap & Tactics</span>
-                    </div>
-                    <div class="mode-card selected" onclick="selectMode('both')">
-                        <span class="mode-icon">💎</span>
-                        <span class="mode-title">Full System</span>
-                        <span class="mode-desc">Generates BOTH Phase 1 & 2</span>
-                    </div>
-                </div>
-                <input type="hidden" name="report_mode" id="report_mode" value="both">
-                <hr style="border: 0; border-top: 1px solid var(--border); margin: 30px 0;">
-
-                <h2>Brand & Market Basics</h2>
-                <p class="desc">Define your category and where you want the research to focus.</p>
-
-                <label>Brand / Company Name *</label>
-                <input type="text" name="brand_name" placeholder="e.g. Jahagirdar Foods" required>
-
-                <label>Website URL (Optional)</label>
-                <input type="url" name="website_url" placeholder="https://example.com">
-
-                <div class="row">
-                    <div class="col">
-                        <label>Industry / Category *</label>
-                        <select name="industry" id="industry" required onchange="checkOtherCategory()">
-                            <option value="">Select...</option>
-                            <option value="FMCG">FMCG</option>
-                            <option value="Food & Beverage">Food & Beverage</option>
-                            <option value="Beauty & Personal Care">Beauty & Personal Care</option>
-                            <option value="Health & Wellness">Health & Wellness</option>
-                            <option value="Fashion">Fashion</option>
-                            <option value="EdTech">EdTech</option>
-                            <option value="FinTech">FinTech</option>
-                            <option value="Local Services">Local Services</option>
-                            <option value="Other">Other</option>
-                        </select>
-                    </div>
-                    <div class="col">
-                        <label>Business Stage *</label>
-                        <select name="business_stage" required>
-                            <option value="Idea">Idea Phase</option>
-                            <option value="Pre-launch">Pre-launch</option>
-                            <option value="Launched">Launched</option>
-                            <option value="Scaling">Scaling</option>
-                        </select>
-                    </div>
-                </div>
-
-                <div id="category_other_wrap" class="hidden conditional-box">
-                    <label>Specify Category *</label>
-                    <input type="text" id="category_other" name="category_other" placeholder="e.g. Home Decor">
-                </div>
-
-                <div class="row">
-                    <div class="col">
-                        <label>Research Timeline *</label>
-                        <select name="timeline" required>
-                            <option value="ASAP">ASAP</option>
-                            <option value="7 days">7 days</option>
-                            <option value="Flexible">Flexible</option>
-                        </select>
-                    </div>
-                    <div class="col">
-                        <label>Primary Countries *</label>
-                        <input type="text" name="location" placeholder="e.g. India, UAE" required>
-                    </div>
-                </div>
-                
-                <label>Target Cities (Optional)</label>
-                <input type="text" name="cities" placeholder="e.g. Mumbai, Pune, Nashik">
-            </div>
-
-            <div class="step hidden" id="step2">
-                <h2>2. Research Objective & Decision</h2>
-                <p class="desc">Prevent generic outputs by anchoring research to a real decision.</p>
-
-                <label>Core Business Question *</label>
-                <div class="sub-label">e.g. Which segment should we target for our next 90 days of Meta ads?</div>
-                <textarea name="core_question" required></textarea>
-
-                <label>Primary Objectives (Select up to 5)</label>
-                <div class="chip-group">
-                    <label><input type="checkbox" name="objectives" value="Market sizing"><span>Market sizing</span></label>
-                    <label><input type="checkbox" name="objectives" value="Customer segmentation"><span>Customer segmentation</span></label>
-                    <label><input type="checkbox" name="objectives" value="Competitor analysis"><span>Competitor analysis</span></label>
-                    <label><input type="checkbox" name="objectives" value="Pricing sensitivity"><span>Pricing sensitivity</span></label>
-                    <label><input type="checkbox" name="objectives" value="Messaging"><span>Messaging</span></label>
-                    <label><input type="checkbox" name="objectives" value="Channel strategy"><span>Channel strategy</span></label>
-                </div>
-
-                <label>Decision to Influence *</label>
-                <select name="decision_type" required>
-                    <option value="Launch">Launch</option>
-                    <option value="Scale">Scale</option>
-                    <option value="Pivot">Pivot</option>
-                    <option value="Reprice">Reprice</option>
-                    <option value="Stop">Stop</option>
-                </select>
-
-                <label>Top 3 Assumptions (Optional)</label>
-                <textarea name="assumptions" placeholder="1) ..."></textarea>
-            </div>
-
-            <div class="step hidden" id="step3">
-                <h2>3. Product & Offering</h2>
-                <p class="desc">Anchor research to real product, pricing, and availability.</p>
-
-                <div class="row">
-                    <div class="col">
-                        <label>Product Type *</label>
-                        <select name="product_type" required>
-                            <option value="Physical">Physical</option>
-                            <option value="Digital">Digital</option>
-                            <option value="Subscription">Subscription</option>
-                            <option value="Service">Service</option>
-                        </select>
-                    </div>
-                    <div class="col">
-                        <label>USP / Differentiator</label>
-                        <input type="text" name="usp" placeholder="e.g. Baked fresh daily">
-                    </div>
-                </div>
-
-                <label>Short Description *</label>
-                <input type="text" name="product_desc" required>
-
-                <label>Key Features (One per line) *</label>
-                <textarea name="features" required placeholder="High Protein&#10;No Preservatives"></textarea>
-
-                <div class="row">
-                    <div class="col">
-                        <label>Currency</label>
-                        <input type="text" name="currency" value="INR">
-                    </div>
-                    <div class="col">
-                        <label>Min Price</label>
-                        <input type="number" name="price_min" placeholder="0">
-                    </div>
-                    <div class="col">
-                        <label>Max Price</label>
-                        <input type="number" name="price_max" placeholder="1000">
-                    </div>
-                </div>
-
-                <label>Has Subscription? *</label>
-                <select name="has_subscription" id="has_subscription" onchange="toggleSubscription()">
-                    <option value="No">No</option>
-                    <option value="Yes">Yes</option>
-                </select>
-
-                <div id="subscription_wrap" class="hidden conditional-box">
-                    <label>Subscription Plans (Plan | Price | Cycle) *</label>
-                    <textarea name="subscription_plans" id="subscription_plans" placeholder="Basic | 499 | Monthly"></textarea>
-                </div>
-
-                <label>Availability Channels</label>
-                <div class="chip-group">
-                    <label><input type="checkbox" name="availability" value="D2C"><span>Online D2C</span></label>
-                    <label><input type="checkbox" name="availability" value="Marketplaces"><span>Marketplaces</span></label>
-                    <label><input type="checkbox" name="availability" value="Offline"><span>Offline Retail</span></label>
-                </div>
-            </div>
-
-            <div class="step hidden" id="step4">
-                <h2>4. Target Consumer</h2>
-                <p class="desc">Drives personas and messaging hooks.</p>
-
-                <div class="row">
-                    <div class="col">
-                        <label>Customer Type *</label>
-                        <select name="customer_type">
-                            <option value="Individual">Individual</option>
-                            <option value="Household">Household Buyer</option>
-                            <option value="Business">Business (B2B)</option>
-                        </select>
-                    </div>
-                    <div class="col">
-                        <label>Income Band *</label>
-                        <select name="income_band">
-                            <option value="Middle">Middle Class</option>
-                            <option value="Upper Middle">Upper Middle</option>
-                            <option value="High">High Income</option>
-                            <option value="Low">Low Income</option>
-                        </select>
-                    </div>
-                </div>
-
-                <label>Age Ranges</label>
-                <div class="chip-group">
-                    <label><input type="checkbox" name="age_range" value="18-24"><span>18-24</span></label>
-                    <label><input type="checkbox" name="age_range" value="25-34"><span>25-34</span></label>
-                    <label><input type="checkbox" name="age_range" value="35-44"><span>35-44</span></label>
-                    <label><input type="checkbox" name="age_range" value="45-54"><span>45-54</span></label>
-                    <label><input type="checkbox" name="age_range" value="55+"><span>55+</span></label>
-                </div>
-
-                <label>Languages (Comma separated) *</label>
-                <input type="text" name="languages" placeholder="English, Hindi, Marathi" required>
-
-                <label>Known Pain Points *</label>
-                <textarea name="pain_points" required placeholder="e.g. Lack of time for cooking..."></textarea>
-
-                <label>Buying Triggers *</label>
-                <textarea name="buying_triggers" required placeholder="e.g. Festive seasons, Health scares..."></textarea>
-            </div>
-
-            <div class="step hidden" id="step5">
-                <h2>5. Current Marketing (Optional)</h2>
-                <p class="desc">Diagnose bottlenecks.</p>
-
-                <label>Active Channels</label>
-                <div class="chip-group">
-                    <label><input type="checkbox" name="platforms" value="Instagram"><span>Instagram</span></label>
-                    <label><input type="checkbox" name="platforms" value="Facebook"><span>Facebook</span></label>
-                    <label><input type="checkbox" name="platforms" value="Google"><span>Google Search</span></label>
-                    <label><input type="checkbox" name="platforms" value="YouTube"><span>YouTube</span></label>
-                    <label><input type="checkbox" name="platforms" value="Offline"><span>Offline</span></label>
-                </div>
-
-                <div class="row">
-                    <div class="col">
-                        <label>Monthly Spend</label>
-                        <select name="monthly_spend">
-                            <option value="0">0</option>
-                            <option value="1-5k">1-5k</option>
-                            <option value="5-20k">5-20k</option>
-                            <option value="20k+">20k+</option>
-                        </select>
-                    </div>
-                    <div class="col">
-                        <label>Conversion Rate (0-1)</label>
-                        <input type="number" step="0.01" name="conversion_rate" placeholder="0.02">
-                    </div>
-                </div>
-
-                <label>What's Working?</label>
-                <textarea name="whats_working"></textarea>
-                
-                <label>What's NOT Working?</label>
-                <textarea name="whats_not_working"></textarea>
-            </div>
-
-            <div class="step hidden" id="step6">
-                <h2>6. Competitive Landscape</h2>
-                <p class="desc">Improve positioning accuracy.</p>
-
-                <label>Top Competitors (One per line) *</label>
-                <textarea name="competitors" required placeholder="Competitor A | URL&#10;Competitor B"></textarea>
-
-                <label>Brands You Admire</label>
-                <input type="text" name="admired_brands" placeholder="e.g. Amul, Mamaearth">
-
-                <label>Why do customers choose them?</label>
-                <textarea name="competitor_strengths"></textarea>
-            </div>
-
-            <div class="step hidden" id="step7">
-                <h2>7. Output Preferences</h2>
-                <p class="desc">Control tone, compliance, and format.</p>
-
-                <div class="row">
-                    <div class="col">
-                        <label>Brand Personality *</label>
-                        <select name="brand_personality" required>
-                            <option value="Mass">Mass</option>
-                            <option value="Premium">Premium</option>
-                            <option value="Professional">Professional</option>
-                            <option value="Youthful">Youthful</option>
-                        </select>
-                    </div>
-                    <div class="col">
-                        <label>Output Format *</label>
-                        <select name="output_format" required>
-                            <option value="PDF">PDF Report</option>
-                            <option value="Text">Text Summary</option>
-                        </select>
-                    </div>
-                </div>
-
-                <label>Desired Deliverables</label>
-                <div class="chip-group">
-                    <label><input type="checkbox" name="deliverables" value="Market Report" checked><span>Market Report</span></label>
-                    <label><input type="checkbox" name="deliverables" value="Personas" checked><span>Personas</span></label>
-                    <label><input type="checkbox" name="deliverables" value="Strategy" checked><span>Strategy</span></label>
-                </div>
-
-                <label>Compliance Constraints?</label>
-                <select name="has_compliance" id="has_compliance" onchange="toggleCompliance()">
-                    <option value="No">No</option>
-                    <option value="Yes">Yes</option>
-                </select>
-
-                <div id="compliance_wrap" class="hidden conditional-box">
-                    <label>Compliance Notes *</label>
-                    <textarea name="compliance_notes" id="compliance_notes" placeholder="e.g. No medical claims"></textarea>
-                </div>
-            </div>
-
-            <div class="actions">
-                <button type="button" class="btn-prev" id="prevBtn" disabled onclick="changeStep(-1)">Back</button>
-                <button type="button" class="btn-next" id="nextBtn" onclick="changeStep(1)">Next Step</button>
-                <button type="submit" class="btn-next hidden" id="submitBtn">Generate 2 Reports</button>
-            </div>
-        </div>
-    </form>
-</div>
-
-<div id="loadingOverlay">
-    <div class="spinner"></div>
-    <h2 class="loading-text" id="loadingTitle">Processing Market Data...</h2>
-    <p class="loading-sub" id="loadingSub">This usually takes 30-60 seconds</p>
-    <div id="downloadLinks" class="hidden" style="margin-top: 20px; text-align: center;"></div>
-</div>
-
-<script>
-    const html = document.documentElement;
-    const themeBtn = document.getElementById('themeBtn');
-    const themeIcon = document.getElementById('themeIcon');
-    const themeText = document.getElementById('themeText');
-
-    function applyTheme(theme) {
-        if (theme === 'light') {
-            html.setAttribute('data-theme', 'light');
-            themeIcon.innerText = '🌙';
-            themeText.innerText = 'Dark Mode';
-        } else {
-            html.setAttribute('data-theme', 'dark');
-            themeIcon.innerText = '☀️';
-            themeText.innerText = 'Light Mode';
+            if (mode === 'both') {
+                document.getElementById('submitBtn').innerText = "Generate 2 Reports";
+            } else {
+                document.getElementById('submitBtn').innerText = "Generate Report";
+            }
         }
-    }
 
-    const savedTheme = localStorage.getItem('theme') || 'dark';
-    applyTheme(savedTheme);
+        function updateUI() {
+            document.querySelectorAll('.wizard-step').forEach(el => el.classList.remove('active'));
+            document.getElementById(`step-${currentStep}`).classList.add('active');
 
-    function toggleTheme() {
-        const current = html.getAttribute('data-theme');
-        const newTheme = current === 'light' ? 'dark' : 'light';
-        applyTheme(newTheme);
-        localStorage.setItem('theme', newTheme);
-    }
+            const percent = ((currentStep - 1) / (totalSteps - 1)) * 100;
+            document.getElementById('progressBar').style.width = (percent === 0 ? 5 : percent) + '%';
+            document.getElementById('stepIndicator').innerText = `Step ${currentStep} of ${totalSteps}`;
+            document.getElementById('stepTitle').innerText = stepTitles[currentStep - 1];
 
-    let currentStep = 1;
-    const totalSteps = 7;
-
-    function selectMode(mode) {
-        document.getElementById('report_mode').value = mode;
-        document.querySelectorAll('.mode-card').forEach(el => el.classList.remove('selected'));
-        event.currentTarget.classList.add('selected');
-        
-        if (mode === 'both') {
-            document.getElementById('submitBtn').innerText = "Generate 2 Reports";
-        } else {
-            document.getElementById('submitBtn').innerText = "Generate Report";
+            if (currentStep === 1) {
+                document.getElementById('prevBtn').classList.add('invisible');
+            } else {
+                document.getElementById('prevBtn').classList.remove('invisible');
+            }
+            
+            if(currentStep === totalSteps) {
+                document.getElementById('nextBtn').classList.add('hidden');
+                document.getElementById('submitBtn').classList.remove('hidden');
+                document.getElementById('submitBtn').classList.add('flex');
+            } else {
+                document.getElementById('nextBtn').classList.remove('hidden');
+                document.getElementById('nextBtn').classList.add('flex');
+                document.getElementById('submitBtn').classList.add('hidden');
+                document.getElementById('submitBtn').classList.remove('flex');
+            }
         }
-    }
 
-    function updateUI() {
-        document.querySelectorAll('.step').forEach(el => el.classList.add('hidden'));
-        document.getElementById(`step${currentStep}`).classList.remove('hidden');
+        function changeStep(dir) {
+            if (dir === 1) {
+                const activeStep = document.getElementById(`step-${currentStep}`);
+                const inputs = activeStep.querySelectorAll('input[required], select[required], textarea[required]');
+                let valid = true;
+                inputs.forEach(input => {
+                    if (input.offsetParent !== null) {
+                        if (!input.value) {
+                            input.closest('.input-inset').style.borderColor = '#ba1a1a';
+                            valid = false;
+                        } else {
+                            input.closest('.input-inset').style.borderColor = '';
+                        }
+                    }
+                });
+                if (!valid) return;
+            }
 
-        const percent = ((currentStep - 1) / (totalSteps - 1)) * 100;
-        document.getElementById('progressBar').style.width = (percent === 0 ? 5 : percent) + '%';
-        document.getElementById('stepIndicator').innerText = `Step ${currentStep} of ${totalSteps}`;
-
-        document.getElementById('prevBtn').disabled = currentStep === 1;
-        
-        if(currentStep === totalSteps) {
-            document.getElementById('nextBtn').classList.add('hidden');
-            document.getElementById('submitBtn').classList.remove('hidden');
-        } else {
-            document.getElementById('nextBtn').classList.remove('hidden');
-            document.getElementById('submitBtn').classList.add('hidden');
+            currentStep += dir;
+            updateUI();
+            window.scrollTo(0, 0);
         }
-    }
 
-    function changeStep(dir) {
-        if (dir === 1) {
-            const activeStep = document.getElementById(`step${currentStep}`);
+        function checkOtherCategory() {
+            const val = document.getElementById('industry').value;
+            const wrap = document.getElementById('category_other_wrap');
+            const input = document.getElementById('category_other');
+            
+            if (val === 'Other') {
+                wrap.classList.remove('hidden');
+                input.setAttribute('required', 'true');
+            } else {
+                wrap.classList.add('hidden');
+                input.removeAttribute('required');
+            }
+        }
+
+        function toggleSubscription() {
+            const val = document.getElementById('has_subscription').value;
+            const wrap = document.getElementById('subscription_wrap');
+            const input = document.getElementById('subscription_plans');
+            
+            if (val === 'Yes') {
+                wrap.classList.remove('hidden');
+                input.setAttribute('required', 'true');
+            } else {
+                wrap.classList.add('hidden');
+                input.removeAttribute('required');
+            }
+        }
+
+        function toggleCompliance() {
+            const val = document.getElementById('has_compliance').value;
+            const wrap = document.getElementById('compliance_wrap');
+            const input = document.getElementById('compliance_notes');
+            
+            if (val === 'Yes') {
+                wrap.classList.remove('hidden');
+                input.setAttribute('required', 'true');
+            } else {
+                wrap.classList.add('hidden');
+                input.removeAttribute('required');
+            }
+        }
+
+        document.getElementById('wizardForm').onsubmit = async function(e) {
+            e.preventDefault();
+            
+            // Validate final step
+            const activeStep = document.getElementById(`step-${totalSteps}`);
             const inputs = activeStep.querySelectorAll('input[required], select[required], textarea[required]');
             let valid = true;
             inputs.forEach(input => {
                 if (input.offsetParent !== null) {
                     if (!input.value) {
-                        input.style.borderColor = '#ef4444';
+                        input.closest('.input-inset').style.borderColor = '#ba1a1a';
                         valid = false;
                     } else {
-                        input.style.borderColor = '';
+                        input.closest('.input-inset').style.borderColor = '';
                     }
                 }
             });
             if (!valid) return;
-        }
-
-        currentStep += dir;
-        updateUI();
-        window.scrollTo(0, 0);
-    }
-
-    function checkOtherCategory() {
-        const val = document.getElementById('industry').value;
-        const wrap = document.getElementById('category_other_wrap');
-        const input = document.getElementById('category_other');
-        
-        wrap.classList.toggle('hidden', val !== 'Other');
-        if (val === 'Other') input.setAttribute('required', 'true');
-        else input.removeAttribute('required');
-    }
-
-    function toggleSubscription() {
-        const val = document.getElementById('has_subscription').value;
-        const wrap = document.getElementById('subscription_wrap');
-        const input = document.getElementById('subscription_plans');
-        
-        wrap.classList.toggle('hidden', val !== 'Yes');
-        if (val === 'Yes') input.setAttribute('required', 'true');
-        else input.removeAttribute('required');
-    }
-
-    function toggleCompliance() {
-        const val = document.getElementById('has_compliance').value;
-        const wrap = document.getElementById('compliance_wrap');
-        const input = document.getElementById('compliance_notes');
-        
-        wrap.classList.toggle('hidden', val !== 'Yes');
-        if (val === 'Yes') input.setAttribute('required', 'true');
-        else input.removeAttribute('required');
-    }
-
-    document.getElementById('wizardForm').onsubmit = async function(e) {
-        e.preventDefault();
-        
-        // Validate final step before submitting
-        const activeStep = document.getElementById(`step${totalSteps}`);
-        const inputs = activeStep.querySelectorAll('input[required], select[required], textarea[required]');
-        let valid = true;
-        inputs.forEach(input => {
-            if (input.offsetParent !== null) {
-                if (!input.value) {
-                    input.style.borderColor = '#ef4444';
-                    valid = false;
-                } else {
-                    input.style.borderColor = '';
-                }
-            }
-        });
-        if (!valid) return;
-        
-        const overlay = document.getElementById('loadingOverlay');
-        const loadingTitle = document.getElementById('loadingTitle');
-        const loadingSub = document.getElementById('loadingSub');
-        const spinner = document.querySelector('.spinner');
-        const downloadLinks = document.getElementById('downloadLinks');
-        
-        overlay.style.display = 'flex';
-        loadingTitle.innerText = 'Initializing CrewAI...';
-        loadingSub.innerText = 'Submitting your parameters to the agents.';
-        spinner.style.display = 'block';
-        downloadLinks.classList.add('hidden');
-        downloadLinks.innerHTML = '';
-        
-        const formData = new FormData(this);
-        
-        try {
-            const response = await fetch('/submit', {
-                method: 'POST',
-                body: formData
-            });
-            const data = await response.json();
             
-            if (!data.job_id) throw new Error("No job ID returned");
+            const overlay = document.getElementById('loadingOverlay');
+            const loadingTitle = document.getElementById('loadingTitle');
+            const loadingSub = document.getElementById('loadingSub');
             
-            pollStatus(data.job_id);
+            overlay.style.display = 'flex';
+            loadingTitle.innerText = 'Initializing CrewAI...';
+            loadingSub.innerText = 'Submitting your parameters to the agents.';
             
-        } catch (error) {
-            loadingTitle.innerText = 'Error Submitting Job';
-            loadingSub.innerText = error.message;
-            spinner.style.display = 'none';
-        }
-    };
-
-    async function pollStatus(jobId) {
-        const loadingTitle = document.getElementById('loadingTitle');
-        const loadingSub = document.getElementById('loadingSub');
-        const spinner = document.querySelector('.spinner');
-        const downloadLinks = document.getElementById('downloadLinks');
-        
-        const interval = setInterval(async () => {
+            const formData = new FormData(this);
+            
             try {
-                const res = await fetch(`/status/${jobId}`);
-                const data = await res.json();
+                const response = await fetch('/submit', {
+                    method: 'POST',
+                    body: formData
+                });
+                const data = await response.json();
                 
-                if (data.status === 'error') {
-                    clearInterval(interval);
-                    loadingTitle.innerText = 'Error Executing Job';
-                    loadingSub.innerText = data.error || "Unknown error occurred.";
-                    spinner.style.display = 'none';
-                    return;
-                }
+                if (!data.job_id) throw new Error("No job ID returned");
                 
-                loadingSub.innerText = `Agent Status: ${data.current_step}`;
+                pollStatus(data.job_id);
                 
-                if (data.status === 'done') {
-                    clearInterval(interval);
-                    loadingTitle.innerText = 'Reports Ready!';
-                    loadingSub.innerText = 'Your analysis and strategy playbooks have been generated.';
-                    spinner.style.display = 'none';
-                    
-                    let linksHtml = '';
-                    if (data.pdf_file_1) {
-                        linksHtml += `<a href="/download/${data.pdf_file_1}" target="_blank" style="display:inline-block; margin: 10px; padding: 12px 24px; background: var(--accent); color: white; text-decoration: none; border-radius: 8px; font-weight: bold;">Download Market Analysis</a>`;
-                    }
-                    if (data.pdf_file_2) {
-                        linksHtml += `<a href="/download/${data.pdf_file_2}" target="_blank" style="display:inline-block; margin: 10px; padding: 12px 24px; background: #10b981; color: white; text-decoration: none; border-radius: 8px; font-weight: bold;">Download Strategy Playbook</a>`;
-                    }
-                    
-                    // Add a close button
-                    linksHtml += `<br><button onclick="document.getElementById('loadingOverlay').style.display='none'" style="margin-top: 15px; background: transparent; border: 1px solid var(--text-muted); color: var(--text-main);">Close & Start New</button>`;
-                    
-                    downloadLinks.innerHTML = linksHtml;
-                    downloadLinks.classList.remove('hidden');
-                }
-                
-            } catch (e) {
-                console.error("Polling error:", e);
+            } catch (error) {
+                loadingTitle.innerText = 'Error Submitting Job';
+                loadingSub.innerText = error.message;
+                document.querySelector('.circular-dash').style.display = 'none';
             }
-        }, 2000); // Poll every 2 seconds
-    }
+        };
 
-    updateUI();
-    checkOtherCategory();
-    toggleSubscription();
-    toggleCompliance();
-</script>
+        async function pollStatus(jobId) {
+            const loadingTitle = document.getElementById('loadingTitle');
+            const loadingSub = document.getElementById('loadingSub');
+            
+            const interval = setInterval(async () => {
+                try {
+                    const res = await fetch(`/status/${jobId}`);
+                    const data = await res.json();
+                    
+                    if (data.status === 'error') {
+                        clearInterval(interval);
+                        loadingTitle.innerText = 'Error Executing Job';
+                        loadingSub.innerText = data.error || "Unknown error occurred.";
+                        document.querySelector('.circular-dash').style.display = 'none';
+                        return;
+                    }
+                    
+                    loadingSub.innerText = `Agent Status: ${data.current_step}`;
+                    
+                    if (data.status === 'done') {
+                        clearInterval(interval);
+                        // Redirect to success page with the job id
+                        window.location.href = `/success?job_id=${jobId}`;
+                    }
+                    
+                } catch (e) {
+                    console.error("Polling error:", e);
+                }
+            }, 2000);
+        }
 
+        updateUI();
+        checkOtherCategory();
+        toggleSubscription();
+        toggleCompliance();
+
+        // Initialize custom dropdowns
+        document.querySelectorAll('select').forEach((el) => {
+            new TomSelect(el, {
+                controlInput: null, // disables typing to search, acts like native select
+                onChange: function() {
+                    // Trigger native change event for our inline onchange handlers (checkOtherCategory, etc)
+                    el.dispatchEvent(new Event('change'));
+                }
+            });
+        });
+    </script>
 </body>
 </html>
