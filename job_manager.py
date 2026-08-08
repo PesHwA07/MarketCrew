@@ -79,3 +79,6 @@ def _run_job_async(job_id: str, data: dict):
         logger.error(f"Job {job_id} failed: {e}")
         jobs[job_id]["status"] = "error"
         jobs[job_id]["error"] = str(e)
+
+# Asynchronous job processing queue
+
